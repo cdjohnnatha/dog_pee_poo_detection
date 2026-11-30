@@ -10,6 +10,7 @@ from ellie.counting import (
     history,
     local_date,
     pees_on,
+    poop_place,
 )
 from ellie.store import Store
 
@@ -178,9 +179,43 @@ def test_poops_are_counted_per_day_and_never_mixed_with_pees(store):
     assert c.poops_today(now) == 2 and c.pees_today(now) == 2
     days = c.poop_history_days(now, days=3)
     assert days == [
-        {"date": "2026-01-08", "poops": 0},
-        {"date": "2026-01-09", "poops": 1},
-        {"date": "2026-01-10", "poops": 2},
+        {"date": "2026-01-08", "poops": 0, "floor": 0},
+        {"date": "2026-01-09", "poops": 1, "floor": 0},
+        {"date": "2026-01-10", "poops": 2, "floor": 0},
     ]
     assert c.last_poop(now)["id"] == "b"
     assert c.summary(now)["poops"] == 2
+
+
+def test_poops_on_the_floor_are_counted_apart_and_summed_per_window(store):
+    """ADR-0034: 29/11 on the pad, 30/11 07:56 on the floor in front of the tray."""
+    store.insert_visit(
+        mk("pad", "2026-11-29T11:18:50Z", "no_pee", final_poop="poop", poop_observed="on_pad")
+    )
+    store.insert_visit(
+        mk("floor", "2026-11-30T07:56:13Z", "no_pee", final_poop="poop",
+           poop_observed="beside_tray")
+    )  # fmt: skip
+    store.insert_visit(  # the owner said "no poop": not counted anywhere
+        mk("wrong", "2026-11-30T09:00:00Z", "no_pee", final_poop="no_poop",
+           poop_observed="beside_tray")
+    )  # fmt: skip
+    store.insert_visit(  # a poop on the walk is not a floor poop
+        mk("walk", "2026-11-30T10:00:00Z", "no_pee", final_poop="poop", poop_walk=1,
+           poop_observed="beside_tray")
+    )  # fmt: skip
+    store.insert_visit(  # 20 days ago: in the 30-day window only
+        mk("old", "2026-11-10T08:00:00Z", "no_pee", final_poop="poop",
+           poop_observed="beside_tray")
+    )  # fmt: skip
+    days = Counting(store).poop_history_days(utc(2026, 11, 30, 12), days=90)
+    assert days[-1] == {"date": "2026-11-30", "poops": 2, "floor": 1}
+    assert days[-2] == {"date": "2026-11-29", "poops": 1, "floor": 0}
+    assert poop_place(days) == {
+        "floor_poops_7d": 1,
+        "poops_7d": 3,
+        "floor_poops_30d": 2,
+        "poops_30d": 4,
+        "floor_share_30d": 0.5,
+    }
+    assert poop_place([])["floor_share_30d"] is None

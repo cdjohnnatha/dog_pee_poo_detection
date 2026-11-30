@@ -1,3 +1,3 @@
 """Ellie: counts the dog's pees per visit (Frigate + Gemini)."""
 
-__version__ = "3.10.14"
+__version__ = "3.10.15"

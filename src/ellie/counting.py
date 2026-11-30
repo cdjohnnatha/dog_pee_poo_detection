@@ -52,10 +52,22 @@ def poops_on(visits: Iterable[dict], day: date, tz: tzinfo = LOCAL_TZ) -> int:
     )
 
 
+def floor_poops_on(visits: Iterable[dict], day: date, tz: tzinfo = LOCAL_TZ) -> int:
+    """Counted poops of the local day that lay on the floor beside the tray (ADR-0034)."""
+    return sum(
+        1
+        for v in visits
+        if v.get("final_poop") == "poop"
+        and v.get("poop_observed") == "beside_tray"
+        and not v.get("poop_walk")
+        and local_date(v["started_at"], tz) == day
+    )
+
+
 def poop_history(
     visits: Iterable[dict], today: date, days: int = 90, tz: tzinfo = LOCAL_TZ
 ) -> list[dict]:
-    """Per-day {date, poops} for the last `days` days, oldest first."""
+    """Per-day {date, poops, floor} for the last `days` days, oldest first."""
     by_day: dict[date, list[dict]] = {}
     for v in visits:
         by_day.setdefault(local_date(v["started_at"], tz), []).append(v)
@@ -63,9 +75,26 @@ def poop_history(
         {
             "date": (d := today - timedelta(days=o)).isoformat(),
             "poops": poops_on(by_day.get(d, []), d, tz),
+            "floor": floor_poops_on(by_day.get(d, []), d, tz),
         }
         for o in range(days - 1, -1, -1)
     ]
+
+
+def poop_place(history: list[dict]) -> dict:
+    """Where she pooped over the last 7 and 30 days of a `poop_history` list (ADR-0034)."""
+
+    def total(key: str, days: int) -> int:
+        return sum(d[key] for d in history[-days:])
+
+    poops_30d, floor_30d = total("poops", 30), total("floor", 30)
+    return {
+        "floor_poops_7d": total("floor", 7),
+        "poops_7d": total("poops", 7),
+        "floor_poops_30d": floor_30d,
+        "poops_30d": poops_30d,
+        "floor_share_30d": round(floor_30d / poops_30d, 2) if poops_30d else None,
+    }
 
 
 def daily_summary(

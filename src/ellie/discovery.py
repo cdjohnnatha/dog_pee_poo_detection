@@ -4,7 +4,8 @@ Contract for the single JSON object published (retained) on ``ellie/state``::
 
     pee_today: int, visits_today: int, uncertain_open: int, at_tray: bool,
     last_pee: null | {at: ISO-8601 UTC, visit_id, image, reason},
-    poop_today: int, poops_by_day: [{date, poops}] (90 days, oldest first),
+    poop_today: int, poops_by_day: [{date, poops, floor}] (90 days, oldest first),
+    poop_place: {floor_poops_7d, poops_7d, floor_poops_30d, poops_30d, floor_share_30d | null},
     last_poop: null | {at, visit_id, where: on_pad|beside_tray|walk|null, image, reason,
                        cleared_at | null, cleared_by | null},
     poop_present: {on: bool, count: int, since: ISO-8601 UTC | null, visit_id | null,
@@ -255,6 +256,20 @@ def _specs(analysers: Sequence[str]) -> list[tuple[str, str, dict[str, Any]]]:
                 "unit_of_measurement": "cocôs/dia",
                 "icon": "mdi:emoticon-poop",
                 "value_template": "{{ value_json.poop_habits.per_day }}",
+                # where she pooped, 7/30 days (ADR-0034): the dashboard's "Cocô no chão"
+                "json_attributes_topic": STATE_TOPIC,
+                "json_attributes_template": _attrs(
+                    **{
+                        k: f"value_json.poop_place.{k}"
+                        for k in (
+                            "floor_poops_7d",
+                            "poops_7d",
+                            "floor_poops_30d",
+                            "poops_30d",
+                            "floor_share_30d",
+                        )
+                    }
+                ),
             },
         ),
         (

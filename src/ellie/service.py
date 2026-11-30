@@ -31,7 +31,7 @@ from ellie.small_person import SmallPersonFilter
 from ellie.state import build_state, local_text
 from ellie.store import Store
 from ellie.visits import Action, VisitTracker, iso
-from ellie.watch import Candidate, PadWatch, floor_blob, new_dark_peak, pee_stain
+from ellie.watch import Candidate, PadWatch, floor_blob, floor_wet, new_dark_peak, pee_stain
 
 log = logging.getLogger(__name__)
 
@@ -54,6 +54,8 @@ WATCH_EXPLAIN_S = 180  # a visit or presence this close to a candidate already e
 # Every skipped question is logged to SPREAD_LOG to check the number against the owner's list.
 SPREAD_MIN = timedelta(minutes=60)
 SPREAD_LOG = "spread_skips.jsonl"
+# Floor pee measure in shadow (ADR-0034): one line per analysed visit, decides nothing.
+FLOOR_WET_LOG = "floor_wet.jsonl"
 SPREAD_PHOTO = "after_spread.jpg"  # the latest frame of a pee that kept spreading (display only)
 SAME_EVENT = timedelta(minutes=30)
 FOUND_MATCH = timedelta(hours=6)  # a manual pee takes over a found pee of the same pad this close
@@ -1109,6 +1111,32 @@ class Service(PadsMixin):
         except OSError:
             log.warning("could not write %s", SPREAD_LOG)
 
+    def _floor_wet_shadow(self, visit: dict, before_path, after_path) -> None:
+        """Log the floor colour change around the tray next to Gemini's answer (ADR-0034)."""
+        try:
+            before, after = before_path.read_bytes(), after_path.read_bytes()
+        except OSError:
+            return
+        wet = floor_wet(before, after)
+        if wet is None:
+            return
+        row = {
+            "at": iso(self._clock()),
+            "visit_id": visit["id"],
+            "floor_wet": wet,
+            "floor_blob": floor_blob(before, after),
+            "final_outcome": visit["final_outcome"],
+            "pee_where": visit.get("pee_where"),
+            "poop_observed": visit["poop_observed"],
+        }
+        log.info("visit %s: floor_wet (shadow) %.4f, pee_where %s", visit["id"], wet,
+                 visit.get("pee_where"))  # fmt: skip
+        try:
+            with (self.evidence.root / FLOOR_WET_LOG).open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row) + "\n")
+        except OSError:
+            log.warning("could not write %s", FLOOR_WET_LOG)
+
     async def _census(self, visit: dict, result) -> None:
         """More separate stains on the pad than pees counted on it: count the missing ones."""
         stains = getattr(result, "pad_stains", None)
@@ -1402,6 +1430,8 @@ class Service(PadsMixin):
         if outcome in ("pee", "no_pee"):
             await self._census(visit, result)
         await self._pad_full_if_outside(visit)
+        if not retry:
+            self._floor_wet_shadow(visit, before_path, after_path)
         if visit["final_poop"] == "poop" and visit["poop_cleared_at"] is None:
             self._follow_poop(visit)
         if (directory / AFTER_PERSON).exists():  # the person's work is in that later frame
