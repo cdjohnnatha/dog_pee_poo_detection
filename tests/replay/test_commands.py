@@ -355,3 +355,14 @@ async def test_photos_published_before_the_mqtt_connection_exists_are_sent_after
     rig.service._publish_fn = delivered
     await rig.service.on_connect()
     assert topics(rig, "ellie/image/last_pee")  # the placeholder reaches the broker
+
+
+async def test_movi_a_bandeja_is_a_no_pee_kept_apart_with_its_reason(rig):
+    """Owner, 2026-11-30: a question that came from moving the tray, not from Ellie (ADR-0034)."""
+    visit_id = await uncertain_visit(rig)
+    await command(rig, "label", visit_id=visit_id, label="no_pee", channel="dashboard",
+                  doubt={"photos": "both", "reason": "tray_moved"})  # fmt: skip
+    assert rig.store.get_visit(visit_id)["final_outcome"] == "no_pee"
+    (label,) = rig.store.labels_for(visit_id)
+    assert (label["doubt_photos"], label["doubt_reason"]) == ("both", "tray_moved")
+    assert rig.store.analysis_label_pairs("2026") == []  # not ground truth for the accuracy
