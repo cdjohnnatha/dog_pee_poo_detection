@@ -67,7 +67,14 @@ ABBREV = {
 FULL = {
     "pee_today": 3,
     "poop_today": 2,
-    "poops_by_day": [{"date": "2026-10-28", "poops": 1}],
+    "poops_by_day": [{"date": "2026-10-28", "poops": 1, "floor": 0}],
+    "poop_place": {
+        "floor_poops_7d": 1,
+        "poops_7d": 9,
+        "floor_poops_30d": 6,
+        "poops_30d": 40,
+        "floor_share_30d": 0.15,
+    },
     "last_poop": {
         "at": "2026-10-29T06:13:00Z",
         "visit_id": "v1",

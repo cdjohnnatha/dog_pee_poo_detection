@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageStat, UnidentifiedImageError
 
 log = logging.getLogger(__name__)
 
@@ -355,6 +355,53 @@ def new_dark_peak(before_jpeg: bytes, after_jpeg: bytes) -> float | None:
         log.warning("watch: cannot compare the visit frames: %s", exc)
         return None
     return round(_darkest_block(before, after)[0], 2)
+
+
+# A pee on the floor in SHADOW (ADR-0034): a clear puddle hardly darkens the tiles (the grey rules
+# miss it) but it changes their colour and gloss. Share of the strip around the tray (outside the
+# pad) whose colour changed, each channel normalised on the far floor so a light change cancels.
+# 29/11 15:58 (half on the floor) ranked 3rd of 50 steady-light visits; 09/11 12:53 also high.
+WET_W, WET_H = 342, 286
+WET_STRIP = ((0.36, 0.68, 0.78, 0.80), (0.33, 0.30, 0.36, 0.70), (0.77, 0.30, 0.80, 0.66))
+WET_FAR = ((0.05, 0.83, 0.30, 0.92), (0.62, 0.83, 0.95, 0.92))
+WET_DIFF = 28  # max channel difference (0-255) that marks a pixel as changed
+WET_FAR_MAX = 6.0  # mean far-floor difference: more is a light change, no answer
+
+
+def _mask(boxes: tuple[tuple[float, float, float, float], ...]) -> Image.Image:
+    mask = Image.new("L", (WET_W, WET_H), 0)
+    for x1, y1, x2, y2 in boxes:
+        mask.paste(255, (int(x1 * WET_W), int(y1 * WET_H), int(x2 * WET_W), int(y2 * WET_H)))
+    return mask
+
+
+def _wet_frame(jpeg: bytes, far: Image.Image) -> Image.Image:
+    img = Image.open(io.BytesIO(jpeg)).convert("RGB").resize((WET_W, WET_H))
+    bands = []
+    for band, mean in zip(img.split(), ImageStat.Stat(img, far).mean, strict=True):
+        gain = 128.0 / max(mean, 1.0)
+        bands.append(band.point([min(255, int(v * gain)) for v in range(256)]))
+    return Image.merge("RGB", bands)
+
+
+def floor_wet(before_jpeg: bytes, after_jpeg: bytes) -> float | None:
+    """Share (0-1) of the strip around the tray whose colour changed; None: not comparable."""
+    try:
+        if _size(before_jpeg) != _size(after_jpeg):
+            return None
+        if is_infrared(before_jpeg) or is_infrared(after_jpeg):
+            return None  # no colour to compare
+        far, strip = _mask(WET_FAR), _mask(WET_STRIP)
+        before, after = _wet_frame(before_jpeg, far), _wet_frame(after_jpeg, far)
+    except (ValueError, UnidentifiedImageError, OSError):
+        return None
+    diff = ImageChops.difference(after, before)
+    r, g, b = diff.split()
+    biggest = ImageChops.lighter(ImageChops.lighter(r, g), b)
+    if ImageStat.Stat(biggest, far).mean[0] > WET_FAR_MAX:
+        return None  # the light changed
+    changed = biggest.point(lambda v: 255 if v > WET_DIFF else 0)
+    return round(ImageStat.Stat(changed, strip).mean[0] / 255, 4)
 
 
 @dataclass

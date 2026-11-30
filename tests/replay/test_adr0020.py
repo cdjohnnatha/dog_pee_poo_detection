@@ -512,3 +512,19 @@ async def test_gemini_gets_the_pad_history(tmp_path, clock):
     assert "A poop on the pad was counted" in context and "not removed yet" in context
     assert "A person was at the tray after that" in context
     assert "last counted pee was 120 minutes before BEFORE" in context
+
+
+async def test_every_analysed_visit_logs_the_floor_measure_in_shadow(tmp_path, clock):
+    """ADR-0034: one line per visit with Gemini's answer next to it; it decides nothing."""
+    dry = make_jpeg((190, 120, 80))
+    puddle = make_jpeg((190, 120, 80), box=(150, 124, 200, 140, (215, 175, 70)))
+    rig = build(tmp_path, clock, [DOG, puddle])
+    rig.reference.update(dry)
+    rig.analyser.script(make_result(pee=True, pee_confidence=0.95))
+    await one_visit(rig)
+    (visit,) = visits(rig)
+    assert visit["final_outcome"] == "pee"
+    (line,) = (rig.evidence.root / "floor_wet.jsonl").read_text().splitlines()
+    row = json.loads(line)
+    assert row["visit_id"] == visit["id"] and row["floor_wet"] > 0.1
+    assert row["final_outcome"] == "pee"

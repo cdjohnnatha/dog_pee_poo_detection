@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from ellie.accuracy import summarize
-from ellie.counting import LOCAL_TZ, Counting
+from ellie.counting import LOCAL_TZ, Counting, poop_place
 from ellie.evidence import Evidence
 from ellie.poop_habits import compute as compute_poop_habits
 from ellie.store import Store
@@ -93,6 +93,7 @@ def build_state(
     corrected = store.corrected_ids(iso(now - timedelta(days=90)))
     open_poops = store.open_poops()
     last_poop = counting.last_poop(now)
+    poops_by_day = counting.poop_history_days(now, days=90)
     poop_habits = compute_poop_habits(
         [datetime.fromisoformat(t) for t in store.counted_poop_times()], now
     )
@@ -157,7 +158,8 @@ def build_state(
             ],
         },
         "daily_history": {"days": counting.history_days(now, days=90, corrected_ids=corrected)},
-        "poops_by_day": counting.poop_history_days(now, days=90),
+        "poops_by_day": poops_by_day,
+        "poop_place": poop_place(poops_by_day),
         "accuracy": accuracy,
         "analysis_calls": {
             "calls": month["calls"],
