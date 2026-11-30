@@ -171,6 +171,31 @@ MIGRATIONS: list[str] = [
     UPDATE visits SET floor_cleared_at = COALESCE(ended_at, started_at), floor_cleared_by = 'migration'
         WHERE pee_where IN ('off_pad', 'both');
     """,
+    # 12: "Movi a bandeja" (2026-11-30, ADR-0034): a question that came from the owner moving the
+    # tray, not from Ellie. SQLite cannot change a CHECK, so the labels table is rebuilt.
+    """
+    CREATE TABLE labels_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        visit_id TEXT NOT NULL REFERENCES visits(id),
+        label TEXT NOT NULL CHECK (label IN ('pee', 'no_pee', 'poop', 'no_poop')),
+        channel TEXT NOT NULL
+            CHECK (channel IN ('notification', 'dashboard', 'manual_add', 'reject_last')),
+        labelled_by TEXT,
+        at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ', 'now')),
+        previous_final_outcome TEXT
+            CHECK (previous_final_outcome IN ('pee', 'no_pee', 'unknown', 'poop', 'no_poop')),
+        kind TEXT NOT NULL DEFAULT 'pee' CHECK (kind IN ('pee', 'poop')),
+        doubt_photos TEXT CHECK (doubt_photos IN ('before', 'after', 'both', 'none')),
+        doubt_reason TEXT CHECK (doubt_reason IN ('glare', 'old_stain', 'other', 'tray_moved'))
+    );
+    INSERT INTO labels_new (id, visit_id, label, channel, labelled_by, at, previous_final_outcome,
+                            kind, doubt_photos, doubt_reason)
+        SELECT id, visit_id, label, channel, labelled_by, at, previous_final_outcome, kind,
+               doubt_photos, doubt_reason FROM labels;
+    DROP TABLE labels;
+    ALTER TABLE labels_new RENAME TO labels;
+    CREATE INDEX idx_labels_visit ON labels(visit_id);
+    """,
 ]
 
 # a visit is in the review list for a pee it could not decide, or for a poop it was unsure about

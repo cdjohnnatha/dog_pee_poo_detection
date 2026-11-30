@@ -109,7 +109,7 @@ FIXABLE = {
 
 
 DOUBT_PHOTOS = ("before", "after", "both", "none")
-DOUBT_REASONS = ("glare", "old_stain", "other")
+DOUBT_REASONS = ("glare", "old_stain", "other", "tray_moved")  # tray_moved: ADR-0034
 
 
 def _doubt(data: dict) -> dict | None:

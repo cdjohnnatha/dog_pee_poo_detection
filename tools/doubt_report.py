@@ -18,7 +18,12 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # works with python -I too
 from review_grid import grid
 
-REASONS = {"glare": "reflexo ou luz forte", "old_stain": "mancha antiga confunde", "other": "outro"}
+REASONS = {
+    "glare": "reflexo ou luz forte",
+    "old_stain": "mancha antiga confunde",
+    "other": "outro",
+    "tray_moved": "movi a bandeja",
+}
 PHOTOS = {"before": "antes", "after": "depois", "both": "as duas", "none": "nenhuma"}
 
 

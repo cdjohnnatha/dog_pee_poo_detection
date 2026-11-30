@@ -26,7 +26,7 @@ def visit(vid="v_20260101_100000", **over):
 
 
 def test_migration_creates_tables(store):
-    assert store.schema_version() == len(MIGRATIONS) == 11
+    assert store.schema_version() == len(MIGRATIONS) == 12
     names = {r[0] for r in store._db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"visits", "analyses", "settings"} <= names
 
@@ -35,7 +35,7 @@ def test_migration_twice_is_noop(tmp_path):
     path = str(tmp_path / "x.db")
     Store(path).close()
     s = Store(path)
-    assert s.schema_version() == 11
+    assert s.schema_version() == 12
     s.close()
 
 
@@ -169,7 +169,7 @@ def test_migration_6_backfills_old_visits_and_keeps_old_labels(tmp_path) -> None
     db.close()
 
     store = Store(path)
-    assert store.schema_version() == 11
+    assert store.schema_version() == len(MIGRATIONS)
     got = {v["id"]: v for v in store.visits_started_between("2026", "2027")}
     assert (got["a"]["auto_poop"], got["a"]["final_poop"]) == ("poop", "poop")
     assert got["a"]["poop_cleared_by"] == "migration" and store.open_poops() == []
@@ -196,3 +196,42 @@ def test_migration_7_adds_pee_where_and_checks_it(tmp_path):
     assert store.get_visit("v_20261029_101530")["pee_where"] == "off_pad"
     with pytest.raises(sqlite3.IntegrityError):
         store.insert_visit(make_visit(id="v_20261029_101531", pee_where="floor"))
+
+
+def test_migration_12_keeps_old_labels_and_accepts_tray_moved(tmp_path):
+    """The labels table is rebuilt for the new doubt reason: nothing is lost (ADR-0034)."""
+    import sqlite3
+
+    from ellie.store import MIGRATIONS
+
+    path = str(tmp_path / "v11.db")
+    db = sqlite3.connect(path)
+    for script in MIGRATIONS[:11]:
+        db.executescript(script)
+    db.execute("PRAGMA user_version = 11")
+    db.execute(
+        "INSERT INTO visits (id, source, started_at, state) VALUES"
+        " ('v1', 'auto', '2026-11-29T15:58:40Z', 'DECIDED')"
+    )
+    db.execute(
+        "INSERT INTO labels (visit_id, label, channel, kind, doubt_photos, doubt_reason)"
+        " VALUES ('v1', 'no_pee', 'dashboard', 'pee', 'after', 'glare')"
+    )
+    db.commit()
+    try:  # version 11 refuses the new reason
+        db.execute(
+            "INSERT INTO labels (visit_id, label, channel, doubt_reason)"
+            " VALUES ('v1', 'no_pee', 'dashboard', 'tray_moved')"
+        )
+        raise AssertionError("v11 should reject tray_moved")
+    except sqlite3.IntegrityError:
+        pass
+    db.close()
+    s = Store(path)
+    assert s.schema_version() == 12
+    (old,) = s.labels_for("v1")
+    assert (old["label"], old["doubt_photos"], old["doubt_reason"]) == ("no_pee", "after", "glare")
+    s.insert_label("v1", "no_pee", "dashboard", None, "no_pee",
+                   doubt={"photos": "none", "reason": "tray_moved"})  # fmt: skip
+    assert s.labels_for("v1")[-1]["doubt_reason"] == "tray_moved"
+    s.close()
