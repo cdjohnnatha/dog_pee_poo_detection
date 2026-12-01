@@ -47,6 +47,7 @@ IDS = {
     "sensor.ellie_poop_typical_time",
     "sensor.ellie_poop_interval_hours",
     "sensor.ellie_poop_per_day",
+    "sensor.ellie_coprophagy_30d",
 }
 ABBREV = {
     "dev",
@@ -91,6 +92,17 @@ FULL = {
         "visit_id": "v1",
         "where": "beside_tray",
         "image": "p.jpg",
+    },
+    "coprophagy": {
+        "eaten_30d": 1,
+        "suspected": 0,
+        "last": {
+            "at": "2026-12-01T05:02:30Z",
+            "visit_id": "v_20261201_050230",
+            "state": "eaten",
+            "poop_at": "2026-12-01T01:47:26Z",
+            "image": "/media/local/ellie/after.jpg",
+        },
     },
     "floor_pee": {
         "on": True,
@@ -188,6 +200,7 @@ NULLED = {
     **FULL,
     "last_pee": None,
     "last_poop": None,
+    "coprophagy": {"eaten_30d": 0, "suspected": 0, "last": None},
     "floor_pee": {
         "on": False,
         "count": 0,
@@ -342,6 +355,7 @@ def test_poop_habit_entities_render() -> None:
     assert val("sensor.ellie_poop_per_day") == "1.5"
     assert BY_ID["sensor.ellie_poop_hours_since"]["unit_of_measurement"] == "h"
     assert BY_ID["sensor.ellie_poop_per_day"]["unit_of_measurement"] == "cocôs/dia"
+    assert val("sensor.ellie_coprophagy_30d") == "1"
     attrs = json.loads(
         _render(BY_ID["sensor.ellie_poop_typical_time"]["json_attributes_template"], FULL)
     )

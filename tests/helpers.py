@@ -171,6 +171,8 @@ def make_visit(**overrides: Any) -> dict:
         "pee_where_by": None,
         "floor_cleared_at": None,
         "floor_cleared_by": None,
+        "coprophagy": None,
+        "coprophagy_of": None,
     }
     return {**base, **overrides}
 

@@ -31,7 +31,16 @@ from ellie.small_person import SmallPersonFilter
 from ellie.state import build_state, local_text
 from ellie.store import Store
 from ellie.visits import Action, VisitTracker, iso
-from ellie.watch import Candidate, PadWatch, floor_blob, floor_wet, new_dark_peak, pee_stain
+from ellie.watch import (
+    Candidate,
+    PadWatch,
+    floor_blob,
+    floor_wet,
+    new_dark_peak,
+    pee_stain,
+    poop_eaten,
+    poop_gone,
+)
 
 log = logging.getLogger(__name__)
 
@@ -72,6 +81,7 @@ FLOOR_PRESENT_TIMEOUT_H = 12  # a pee on the floor nobody cleaned stops being "p
 FLOOR_MARK_WINDOW = timedelta(hours=12)  # "Ela fez xixi no chão" marks the last pee this recent
 POOP_TRACK_LOOKBACK_DAYS = 2  # after a restart, open poops this recent are followed again
 POOP_LABELS = ("poop", "no_poop")
+COPROPHAGY_LABELS = ("coprophagy", "no_coprophagy")  # the owner: she ate it / she did not
 DURING_OWN = "during_own.jpg"  # own frame while she is there, used when Frigate has no snapshot
 AFTER_PERSON = "after_person.jpg"  # the late frame when a person came before it (after = exit)
 PEE_LABELS = ("pee", "no_pee")
@@ -369,7 +379,9 @@ class Service(PadsMixin):
         channel, kind = data.get("channel", "dashboard"), data.get("kind", "pee")
         visit = self.store.get_visit(visit_id) if isinstance(visit_id, str) else None
         valid = (
-            {"pee": PEE_LABELS, "poop": POOP_LABELS}.get(kind, ()) if isinstance(kind, str) else ()
+            {"pee": PEE_LABELS, "poop": POOP_LABELS, "coprophagy": COPROPHAGY_LABELS}.get(kind, ())
+            if isinstance(kind, str)
+            else ()
         )
         if visit is None or label not in valid or channel not in LABEL_CHANNELS:
             log.warning(
@@ -378,6 +390,8 @@ class Service(PadsMixin):
             return
         if kind == "poop":  # a poop answer never touches the pee outcome (ADR-0014)
             await self._apply_poop_label(visit, label, channel, self._by(data))
+        elif kind == "coprophagy":  # touches neither the pee nor the poop count (ADR-0035)
+            await self._apply_coprophagy_label(visit, label, self._by(data))
         else:
             await self._apply_label(visit, label, channel, self._by(data), _doubt(data))
 
@@ -825,6 +839,58 @@ class Service(PadsMixin):
         payload = json.dumps({"visit_id": visit_id, "kind": "poop"})
         await self._publish("ellie/review/resolved", payload, False)
         await self._visit_decided(visit_id, None)
+
+    async def _apply_coprophagy_label(self, visit: dict, label: str, by: str | None) -> None:
+        """The owner says whether she ate a poop at this visit (any decided visit, ADR-0035).
+
+        Kept on the visit, not in `labels` (its CHECK knows only pee and poop); logged here.
+        """
+        visit_id = visit["id"]
+        if visit["state"] not in ("DECIDED", "LABELLED"):
+            log.warning("coprophagy answer for %s ignored: the visit is still %s",
+                        visit_id, visit["state"])  # fmt: skip
+            return
+        fields: dict[str, Any] = {"coprophagy": "eaten" if label == "coprophagy" else "not_eaten"}
+        if fields["coprophagy"] == "eaten" and not visit.get("coprophagy_of"):
+            since = iso(datetime.fromisoformat(visit["started_at"]) - timedelta(days=1))
+            earlier = [
+                v for v in self.store.visits_started_between(since, visit["started_at"])
+                if v["final_poop"] == "poop" and v["id"] != visit_id
+            ]  # fmt: skip
+            if earlier:
+                fields["coprophagy_of"] = earlier[-1]["id"]
+        self.store.update_visit(visit_id, **fields)
+        log.info("visit %s: the owner says coprophagy %s (by %s, was %s)",
+                 visit_id, fields["coprophagy"], by, visit.get("coprophagy"))  # fmt: skip
+        payload = json.dumps({"visit_id": visit_id, "kind": "coprophagy"})
+        await self._publish("ellie/review/resolved", payload, False)
+        await self._visit_decided(visit_id, None)
+
+    def _eaten_poop(self, visit: dict, directory, before_path, after_path) -> dict | None:
+        """An earlier uncleared poop that is in BEFORE and gone in AFTER, nobody else there.
+
+        2026-12-01: the 01:47 poop was eaten at 05:02, crumbs were left and Gemini answered
+        "o cocô antigo foi substituído por novos pedaços": counted as a second poop (ADR-0035).
+        """
+        if visit["person_present"] or (directory / AFTER_PERSON).exists():
+            return None
+        for poop in self.store.open_poops():
+            if poop["id"] == visit["id"] or poop["started_at"] >= visit["started_at"]:
+                continue
+            frames = self.evidence.visit_dir(poop["id"])
+            try:
+                shares = poop_gone(
+                    (frames / "before.jpg").read_bytes(), (frames / "after.jpg").read_bytes(),
+                    before_path.read_bytes(), after_path.read_bytes(),
+                )  # fmt: skip
+            except OSError:
+                continue
+            if shares is not None:
+                log.info("visit %s: the poop of %s is %.2f in BEFORE, %.2f in AFTER",
+                         visit["id"], poop["id"], *shares)  # fmt: skip
+            if poop_eaten(shares):
+                return poop
+        return None
 
     async def _ask_poop(self, visit: dict) -> None:
         """Ask the owner about a poop Gemini was unsure of (once per visit)."""
@@ -1415,6 +1481,23 @@ class Service(PadsMixin):
                 fields |= same
                 if note:
                     fields["reason"] = f"{fields['reason']} ({note})"
+        eaten = None
+        if not visit_row.get("coprophagy"):  # an owner's answer, or a retry, keeps what it has
+            eaten = self._eaten_poop(visit_row, directory, before_path, after_path)
+        if eaten is not None:
+            hhmm = (local_text(eaten["started_at"]) or "")[11:16]
+            log.info("visit %s: the poop of %s went while she was there, nobody else: possible "
+                     "coprophagy, asking the owner", visit_id, eaten["id"])  # fmt: skip
+            fields |= {"coprophagy": "suspected", "coprophagy_of": eaten["id"]}
+            fields["reason"] = (
+                f"{fields['reason']} (o cocô das {hhmm} sumiu com ela no tapete: será que comeu?)"
+            )
+        if (
+            (eaten is not None or visit_row.get("coprophagy") in ("suspected", "eaten"))
+            and not self.store.labels_for(visit_id, "poop")
+            and fields.get("auto_poop") in ("poop", "uncertain")
+        ):  # what is left of the eaten poop is not a new one
+            fields["final_poop"] = "no_poop"
         if not self.store.labels_for(visit_id):  # an owner's answer always wins
             fields |= {
                 "state": "DECIDED",
@@ -1445,6 +1528,13 @@ class Service(PadsMixin):
             )
         if result.poop != "none" and events and self._download_clip:
             self._spawn(self._download_clip(events[0], visit_id))  # raw material for spec 004/005
+        if eaten is not None:
+            await self._publish("ellie/coprophagy", json.dumps({
+                "visit_id": visit_id, "of": eaten["id"],
+                "time": (local_text(visit["started_at"]) or "")[11:16],
+                "poop_time": (local_text(eaten["started_at"]) or "")[11:16],
+                "image": self.evidence.local_url(after_path),
+            }, ensure_ascii=False), False)  # fmt: skip
         if retry and decided:
             await self._publish("ellie/review/resolved", json.dumps({"visit_id": visit_id}), False)
         await self._visit_decided(visit_id, "uncertain" if outcome == "uncertain" else None)

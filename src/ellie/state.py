@@ -65,6 +65,29 @@ def _floor_view(evidence: Evidence, open_floor: list[dict]) -> dict[str, Any]:
     }
 
 
+def _coprophagy_view(store: Store, evidence: Evidence, now: datetime) -> dict[str, Any]:
+    """Poops she ate (ADR-0035): the owner's "comeu" in the last 30 days, open questions, last."""
+    visits = [
+        v for v in store.visits_started_between(iso(now - timedelta(days=30)), iso(now))
+        if v.get("coprophagy") in ("eaten", "suspected")
+    ]  # fmt: skip
+    last = visits[-1] if visits else None
+    poop = store.get_visit(last["coprophagy_of"]) if last and last["coprophagy_of"] else None
+    return {
+        "eaten_30d": sum(1 for v in visits if v["coprophagy"] == "eaten"),
+        "suspected": sum(1 for v in visits if v["coprophagy"] == "suspected"),
+        "last": None
+        if last is None
+        else {
+            "at": last["started_at"],
+            "visit_id": last["id"],
+            "state": last["coprophagy"],
+            "poop_at": poop["started_at"] if poop else None,
+            "image": _url_if_exists(evidence, last["id"], "after.jpg"),
+        },
+    }
+
+
 def build_state(
     *,
     store: Store,
@@ -124,6 +147,7 @@ def build_state(
             },
         },
         "floor_pee": _floor_view(evidence, store.open_floor_pees()),
+        "coprophagy": _coprophagy_view(store, evidence, now),
         "last_visit": None
         if last_visit is None
         else {
@@ -150,6 +174,7 @@ def build_state(
                     "final_outcome": v["final_outcome"],
                     "pee_question": bool(v["needs_review"]),
                     "poop_question": v["auto_poop"] == "uncertain" and v["final_poop"] is None,
+                    "coprophagy_question": v.get("coprophagy") == "suspected",
                     "poop_observed": v["poop_observed"],
                     "before": _url_if_exists(evidence, v["id"], "before.jpg"),
                     "after": _url_if_exists(evidence, v["id"], "after.jpg"),

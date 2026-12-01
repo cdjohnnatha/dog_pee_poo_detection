@@ -357,6 +357,43 @@ def new_dark_peak(before_jpeg: bytes, after_jpeg: bytes) -> float | None:
     return round(_darkest_block(before, after)[0], 2)
 
 
+# Coprophagy (ADR-0035): an earlier poop, still uncleared, is in this visit's BEFORE and gone in its
+# AFTER, measured at the block where it appeared (same block test as the poop follow). Over the
+# 48 poop -> next-visit pairs of 2026-10-29..12-01 it fired 3 times: 01/12 05:02 (she ate the 01:47
+# poop, owner), 25/11 09:10 (poop gone, crumbs left, nobody there) and 23/11 19:13 (a person
+# cleaned it: the service skips visits with a person).
+EATEN_BEFORE_MIN = 0.6  # share of the poop's original peak still there in BEFORE (fired: 0.97-1.20)
+EATEN_AFTER_MAX = POOP_GONE_RATIO  # ... and in AFTER (fired: 0.01-0.05)
+
+
+def poop_gone(
+    poop_before: bytes, poop_after: bytes, before: bytes, after: bytes
+) -> tuple[float, float] | None:
+    """(share of the poop's peak in BEFORE, in AFTER) for the poop that appeared between
+    `poop_before` and `poop_after`; None when the frames cannot be compared or the poop is too
+    faint to follow."""
+    try:
+        if len({_size(j) for j in (poop_before, poop_after, before, after)}) != 1:
+            return None  # e.g. a Frigate fallback frame
+        base, poop = _normalise(_pixels(poop_before)), _normalise(_pixels(poop_after))
+        then, now = _normalise(_pixels(before)), _normalise(_pixels(after))
+    except ValueError as exc:
+        log.warning("watch: cannot compare for an eaten poop: %s", exc)
+        return None
+    peak, cell = _darkest_block(base, poop)
+    if peak < POOP_TRACK_MIN_PEAK:
+        return None
+
+    def share(frame: list[float]) -> float:
+        return round(_block_darkening(base, frame, cell) / peak, 2)
+
+    return share(then), share(now)
+
+
+def poop_eaten(shares: tuple[float, float] | None) -> bool:
+    return shares is not None and shares[0] >= EATEN_BEFORE_MIN and shares[1] < EATEN_AFTER_MAX
+
+
 # A pee on the floor in SHADOW (ADR-0034): a clear puddle hardly darkens the tiles (the grey rules
 # miss it) but it changes their colour and gloss. Share of the strip around the tray (outside the
 # pad) whose colour changed, each channel normalised on the far floor so a light change cancels.

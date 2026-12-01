@@ -369,3 +369,104 @@ async def test_a_cleared_poop_does_not_hide_the_next_one(rig, monkeypatch):
     await one_visit(rig)
     second = next(v for v in visits(rig) if v["id"] != first["id"])
     assert second["final_poop"] == "poop" and last_state(rig)["poop_today"] == 2
+
+
+# --- a poop that went while she was there: coprophagy (ADR-0035) ---
+
+EATEN = Path(__file__).parent.parent / "fixtures" / "coprophagy_20261201"
+
+
+def eaten_frames():
+    return {n: (EATEN / f"{n}.jpg").read_bytes()
+            for n in ("poop_before", "poop_after", "before", "after")}  # fmt: skip
+
+
+async def eaten_rig(tmp_path, clock):
+    """2026-12-01: poop on the pad at 01:47, she came back at 05:02 and ate it."""
+    f = eaten_frames()
+    rig = make_rig(tmp_path, clock, shown={"jpeg": f["poop_after"]})
+    rig.reference.update(f["poop_before"])
+    rig.analyser.script(
+        make_result(pee=False, pee_confidence=0.95, poop="on_pad", poop_confidence=0.95)
+    )
+    await one_visit(rig)
+    (first,) = visits(rig)
+    assert first["final_poop"] == "poop"
+    rig.clock.advance(3 * 3600)
+    rig.reference.update(f["before"])
+    rig.shown["jpeg"] = f["after"]
+    # Gemini: "o cocô antigo foi substituído por novos pedaços de fezes"
+    rig.analyser.script(
+        make_result(pee=False, pee_confidence=0.95, poop="on_pad", poop_confidence=0.9)
+    )
+    await one_visit(rig)
+    second = next(v for v in visits(rig) if v["id"] != first["id"])
+    return rig, first, second
+
+
+async def test_the_poop_eaten_on_2026_12_01_is_asked_not_counted(tmp_path, clock):
+    rig, first, second = await eaten_rig(tmp_path, clock)
+    assert second["coprophagy"] == "suspected" and second["coprophagy_of"] == first["id"]
+    assert second["auto_poop"] == "poop" and second["final_poop"] == "no_poop"
+    assert "será que comeu?" in second["reason"]
+    state = last_state(rig)
+    assert state["poop_today"] == 1
+    (item,) = [i for i in state["review_queue"]["items"] if i["coprophagy_question"]]
+    assert item["visit_id"] == second["id"] and not item["poop_question"]
+    assert state["coprophagy"]["suspected"] == 1 and state["coprophagy"]["eaten_30d"] == 0
+    (event,) = topics(rig, "ellie/coprophagy")
+    assert event["visit_id"] == second["id"] and event["of"] == first["id"]
+    rig.store.close()
+
+
+async def test_the_owner_says_she_ate_it(tmp_path, clock):
+    rig, first, second = await eaten_rig(tmp_path, clock)
+    await command(rig, "label", visit_id=second["id"], kind="coprophagy", label="coprophagy")
+    assert rig.store.get_visit(second["id"])["coprophagy"] == "eaten"
+    state = last_state(rig)
+    assert not any(i["coprophagy_question"] for i in state["review_queue"]["items"])
+    assert state["coprophagy"]["eaten_30d"] == 1
+    assert state["coprophagy"]["last"]["poop_at"] == first["started_at"]
+    assert state["poop_today"] == 1  # neither count changes
+    assert {"visit_id": second["id"], "kind": "coprophagy"} in topics(rig, "ellie/review/resolved")
+    rig.store.close()
+
+
+async def test_the_owner_says_she_did_not(tmp_path, clock):
+    rig, _, second = await eaten_rig(tmp_path, clock)
+    await command(rig, "label", visit_id=second["id"], kind="coprophagy", label="no_coprophagy")
+    assert rig.store.get_visit(second["id"])["coprophagy"] == "not_eaten"
+    state = last_state(rig)
+    assert not any(i["coprophagy_question"] for i in state["review_queue"]["items"])
+    assert state["coprophagy"]["last"] is None
+    rig.store.close()
+
+
+async def test_the_owner_can_mark_an_old_visit_she_ate_at(rig):
+    """A visit the rule did not flag (e.g. before 3.10.17): "Comeu" links the poop before it."""
+    first = await poop_visit(rig)
+    rig.clock.advance(600)
+    await one_visit(rig)
+    second = next(v for v in visits(rig) if v["id"] != first["id"])
+    assert second["coprophagy"] is None
+    await command(rig, "label", visit_id=second["id"], kind="coprophagy", label="coprophagy")
+    visit = rig.store.get_visit(second["id"])
+    assert visit["coprophagy"] == "eaten" and visit["coprophagy_of"] == first["id"]
+
+
+async def test_a_poop_the_owner_cleared_is_not_eaten(tmp_path, clock):
+    f = eaten_frames()
+    rig = make_rig(tmp_path, clock, shown={"jpeg": f["poop_after"]})
+    rig.reference.update(f["poop_before"])
+    rig.analyser.script(
+        make_result(pee=False, pee_confidence=0.95, poop="on_pad", poop_confidence=0.95)
+    )
+    await one_visit(rig)
+    await command(rig, "poop_clear")
+    rig.clock.advance(3 * 3600)
+    rig.reference.update(f["before"])
+    rig.shown["jpeg"] = f["after"]
+    await one_visit(rig)
+    assert all(v["coprophagy"] is None for v in visits(rig))
+    assert topics(rig, "ellie/coprophagy") == []
+    rig.store.close()
