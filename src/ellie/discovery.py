@@ -19,7 +19,10 @@ Contract for the single JSON object published (retained) on ``ellie/state``::
                         reason, poop_observed, auto_poop, final_poop, needs_review,
                         deciding_analyser},
     review_queue: {count: int, items: [{visit_id, time, auto_outcome, final_outcome, reason,
-                  pee_question, poop_question, poop_observed, before, after}]},
+                  pee_question, poop_question, coprophagy_question, poop_observed, before,
+                  after}]},
+    coprophagy: {eaten_30d: int, suspected: int,
+                 last: null | {at, visit_id, state: suspected|eaten, poop_at | null, image}},
     daily_history: {days: [{date, pees, visits, corrected}]},
     accuracy: {pct: float|null, window_days: int,
                analysers: {id: {labelled, agree, accuracy}}},
@@ -269,6 +272,23 @@ def _specs(analysers: Sequence[str]) -> list[tuple[str, str, dict[str, Any]]]:
                             "floor_share_30d",
                         )
                     }
+                ),
+            },
+        ),
+        (
+            "sensor",
+            "coprophagy_30d",
+            {
+                # poops she ate (ADR-0035): only the owner's "Comeu" counts
+                "name": "Comeu cocô (30 dias)",
+                "state_class": "measurement",
+                "unit_of_measurement": "vezes",
+                "icon": "mdi:emoticon-sick-outline",
+                "value_template": _val("coprophagy.eaten_30d"),
+                "json_attributes_topic": STATE_TOPIC,
+                "json_attributes_template": _attrs(
+                    suspected="value_json.coprophagy.suspected",
+                    last="value_json.coprophagy['last']",
                 ),
             },
         ),

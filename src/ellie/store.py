@@ -196,10 +196,22 @@ MIGRATIONS: list[str] = [
     ALTER TABLE labels_new RENAME TO labels;
     CREATE INDEX idx_labels_visit ON labels(visit_id);
     """,
+    # 13: coprophagy (2026-12-01, ADR-0035): an earlier poop gone during this visit. `coprophagy`
+    # is suspected (the app asks), eaten or not_eaten (the owner's answer); `coprophagy_of` is the
+    # visit of the poop that went.
+    """
+    ALTER TABLE visits ADD COLUMN coprophagy TEXT
+        CHECK (coprophagy IN ('suspected', 'eaten', 'not_eaten'));
+    ALTER TABLE visits ADD COLUMN coprophagy_of TEXT;
+    """,
 ]
 
-# a visit is in the review list for a pee it could not decide, or for a poop it was unsure about
-_NEEDS_REVIEW = "(needs_review = 1 OR (auto_poop = 'uncertain' AND final_poop IS NULL))"
+# a visit is in the review list for a pee it could not decide, a poop it was unsure about, or a
+# poop that went while she was there (ADR-0035)
+_NEEDS_REVIEW = (
+    "(needs_review = 1 OR (auto_poop = 'uncertain' AND final_poop IS NULL)"
+    " OR coprophagy = 'suspected')"
+)
 _VISIT_COLUMNS = (
     "id",
     "source",
@@ -228,6 +240,8 @@ _VISIT_COLUMNS = (
     "pee_where_by",
     "floor_cleared_at",
     "floor_cleared_by",
+    "coprophagy",
+    "coprophagy_of",
 )
 _PRESENCE_COLUMNS = (
     "id",
