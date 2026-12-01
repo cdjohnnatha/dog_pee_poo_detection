@@ -528,3 +528,34 @@ async def test_every_analysed_visit_logs_the_floor_measure_in_shadow(tmp_path, c
     row = json.loads(line)
     assert row["visit_id"] == visit["id"] and row["floor_wet"] > 0.1
     assert row["final_outcome"] == "pee"
+
+
+# --- a pad-watch visit Gemini surely calls "no pee" is not asked (ADR-0036) ---
+
+
+async def watch_visit(tmp_path, clock, **answer):
+    rig = build(tmp_path, clock, [STAINED])
+    rig.analyser.script(make_result(**answer))
+    found = Candidate(at=clock(), before_at=clock() - timedelta(minutes=1), before_jpeg=CLEAN,
+                      after_jpeg=STAINED, pad_step=0.2, ctrl_step=0.02, norm=[], brightness=120)  # fmt: skip
+    await rig.service._open_watch_visit(found)
+    await rig.service.wait_idle()
+    (visit,) = visits(rig)
+    return visit
+
+
+async def test_a_sure_no_from_the_watch_is_not_asked_in_validation_mode(tmp_path, clock):
+    """2026-12-01 14:27, 14:54, 15:30: the afternoon sun, Gemini "no pee" 0.95, asked anyway."""
+    visit = await watch_visit(tmp_path, clock, pee=False, pee_confidence=0.95)
+    assert visit["final_outcome"] == "no_pee" and visit["needs_review"] is False
+
+
+async def test_a_less_sure_no_from_the_watch_is_still_asked(tmp_path, clock):
+    visit = await watch_visit(tmp_path, clock, pee=False, pee_confidence=0.85)
+    assert visit["needs_review"] is True
+
+
+async def test_a_pee_from_the_watch_is_still_asked(tmp_path, clock):
+    """19/11 07:20 and 24/11 12:43: real pees only the watch saw."""
+    visit = await watch_visit(tmp_path, clock, pee=True, pee_confidence=0.95)
+    assert visit["final_outcome"] == "pee" and visit["needs_review"] is True

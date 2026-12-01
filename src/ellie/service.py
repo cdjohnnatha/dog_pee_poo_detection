@@ -82,6 +82,10 @@ FLOOR_MARK_WINDOW = timedelta(hours=12)  # "Ela fez xixi no chão" marks the las
 POOP_TRACK_LOOKBACK_DAYS = 2  # after a restart, open poops this recent are followed again
 POOP_LABELS = ("poop", "no_poop")
 COPROPHAGY_LABELS = ("coprophagy", "no_coprophagy")  # the owner: she ate it / she did not
+# A visit the pad watch opened (Frigate saw no dog) that Gemini calls "no pee" this surely is not
+# put in the review list, even in validation mode (owner, 2026-12-01, ADR-0036): the afternoon sun
+# opens such visits and pee_v5/v6 answered all 18 of 25/11-01/12 right (0.9-1.0).
+WATCH_QUIET_CONFIDENCE = 0.9
 DURING_OWN = "during_own.jpg"  # own frame while she is there, used when Frigate has no snapshot
 AFTER_PERSON = "after_person.jpg"  # the late frame when a person came before it (after = exit)
 PEE_LABELS = ("pee", "no_pee")
@@ -866,6 +870,17 @@ class Service(PadsMixin):
         await self._publish("ellie/review/resolved", payload, False)
         await self._visit_decided(visit_id, None)
 
+    @staticmethod
+    def _watch_sure_no(visit: dict, outcome: str, result) -> bool:
+        """A pad-watch visit (no Frigate event, not found by a census) Gemini surely calls no pee."""
+        return (
+            outcome == "no_pee"
+            and visit["source"] == "auto"
+            and not visit["frigate_event_ids"]
+            and not visit.get("found_by")
+            and result.pee_confidence >= WATCH_QUIET_CONFIDENCE
+        )
+
     def _eaten_poop(self, visit: dict, directory, before_path, after_path) -> dict | None:
         """An earlier uncleared poop that is in BEFORE and gone in AFTER, nobody else there.
 
@@ -1499,10 +1514,14 @@ class Service(PadsMixin):
         ):  # what is left of the eaten poop is not a new one
             fields["final_poop"] = "no_poop"
         if not self.store.labels_for(visit_id):  # an owner's answer always wins
+            quiet = self._watch_sure_no(visit_row, outcome, result)
+            if quiet:
+                log.info("visit %s: opened by the pad watch and surely no pee (%.2f): not asked",
+                         visit_id, result.pee_confidence)  # fmt: skip
             fields |= {
                 "state": "DECIDED",
                 "final_outcome": outcome if decided else None,
-                "needs_review": (not decided) or bool(self.cfg["validation_mode"]),
+                "needs_review": (not decided) or (bool(self.cfg["validation_mode"]) and not quiet),
             }
         self.store.update_visit(visit_id, **fields)
         visit = self.store.get_visit(visit_id)
