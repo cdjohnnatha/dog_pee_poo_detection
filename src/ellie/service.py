@@ -12,7 +12,7 @@ import re
 import sqlite3
 import time
 from collections.abc import Awaitable, Callable, Coroutine
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -25,17 +25,20 @@ from ellie.evidence import Evidence
 from ellie.frames import FrameError, ReferenceKeeper
 from ellie.pads import PresenceTracker
 from ellie.pads_flow import FOUND_POOP_WINDOW, PadsMixin
+from ellie.returns import Returns
 from ellie.ring import ReferenceRing, local_stain
 from ellie.settings import RUNTIME_DEFAULTS, clamp_setting
 from ellie.small_person import SmallPersonFilter
 from ellie.state import build_state, local_text
 from ellie.store import Store
+from ellie.treat_sessions import FETCH_DELAY_S, TreatSessions, window
 from ellie.visits import Action, VisitTracker, iso
 from ellie.watch import (
     Candidate,
     PadWatch,
     floor_blob,
     floor_wet,
+    is_infrared,
     new_dark_peak,
     pee_stain,
     poop_eaten,
@@ -171,6 +174,7 @@ class Service(PadsMixin):
         watch: PadWatch | None = None,
         fetch_fallback_frame: Callable[[], Awaitable[bytes]] | None = None,
         ring: ReferenceRing | None = None,
+        fetch_clip: Callable[[int, int], Awaitable[bytes | None]] | None = None,
     ) -> None:
         self.watch = watch
         self.ring = ring  # shadow only (ADR-0026): never feeds counts, decisions or the dashboard
@@ -212,6 +216,9 @@ class Service(PadsMixin):
             "manual_poop": self._cmd_manual_poop,
             "floor_pee": self._cmd_floor_pee,
             "floor_clear": self._cmd_floor_clear,
+            "return_mark": self._cmd_return_mark,
+            "treat_session": self._cmd_treat_session,
+            "home": self._cmd_home,
         }
         self._tasks: set[asyncio.Task] = set()
         self._alerts_sent: dict[str, datetime] = {}
@@ -225,6 +232,12 @@ class Service(PadsMixin):
         self._census_lock = asyncio.Lock()
         self._person_checks: dict[str, Any] = {}  # visit id -> pad answer for the person after her
         self._bursts: dict[str, dict[str, Any]] = {}  # visit id -> burst progress (ADR-0031)
+        # spec 017: returns to an uncleared poop and treat-session clips (detect only, ADR-0037)
+        self.returns = Returns(evidence.root / "dataset" / "returns.jsonl")
+        self.treats = TreatSessions(evidence.root / "dataset" / "eating")
+        self._fetch_clip = fetch_clip
+        self._people_home: int | None = None  # zone.home from HA (ellie/cmd/home)
+        self.treat_fetch_delay_s = FETCH_DELAY_S
 
     # --- MQTT entry points ---
 
@@ -331,6 +344,8 @@ class Service(PadsMixin):
             else:  # we lost track of this person: nothing to judge
                 self.store.update_presence(presence["id"], state="DECIDED", reason="restart")
         self._follow_open_poops()
+        if self.returns.close_incomplete():
+            log.info("returns left open by the restart marked incomplete (spec 017)")
         analyser = self.analysers.get(self.cfg["deciding_analyser"])
         for presence in self.store.pending_promotions():  # cut short between decision and check
             if analyser is not None and hasattr(analyser, "analyse"):
@@ -977,6 +992,7 @@ class Service(PadsMixin):
             try:
                 if action.kind == "started":
                     self._insert_started(visit)
+                    await self._open_return(visit)
                 elif action.kind in ("updated", "capture_after"):
                     self._update_tracked(visit)
                 elif action.kind == "unknown":
@@ -1607,6 +1623,7 @@ class Service(PadsMixin):
             visit["entries"], visit["on_pad_s"], visit["reason"],
         )  # fmt: skip
         await self._publish(f"ellie/visit/{visit_id}", json.dumps(visit, ensure_ascii=False), False)
+        await self._complete_return(visit)
         if review_kind:
             await self._request_review(visit, review_kind)
         await self._ask_poop(visit)
@@ -1653,6 +1670,8 @@ class Service(PadsMixin):
             now=self._clock(),
             usd_to_eur=self.usd_to_eur,
             pad=self.pad_state(self._clock()),
+            returns=self.returns.view(),
+            treats=self.treats.view(),
         )
         await self._publish(discovery.STATE_TOPIC, json.dumps(state, ensure_ascii=False), True)
         await self._publish_images(state)
@@ -1914,6 +1933,102 @@ class Service(PadsMixin):
             })  # fmt: skip
         except Exception as exc:  # noqa: BLE001
             log.warning("ring (shadow): visit %s not logged: %r", visit.get("id"), exc)
+
+    # --- spec 017: returns to an uncleared poop, treat sessions (detect only, ADR-0037) ---
+
+    async def _open_return(self, visit: dict) -> None:
+        nobody = None if self._people_home is None else self._people_home == 0
+        row = self.returns.open(visit, self.store.open_poops(), nobody)
+        if row is None:
+            return
+        oldest = row["poops"][0]
+        log.info("visit %s: Ellie is back at the poop of %s (%s min old), return recorded",
+                 visit["id"], oldest["visit_id"], oldest["age_min"])  # fmt: skip
+        await self._publish_return("start", row)
+
+    async def _complete_return(self, visit: dict) -> None:
+        row = self.returns.complete(visit)
+        if row is not None:
+            await self._publish_return("complete", row)
+
+    async def _publish_return(self, event: str, row: dict) -> None:
+        oldest = row["poops"][0]
+        await self._publish("ellie/coprophagy/return", json.dumps({
+            "event": event,
+            "return_id": row["return_id"],
+            "visit_id": row["visit_id"],
+            "started_at": row["started_at"],
+            "time": (local_text(row["started_at"]) or "")[11:16],
+            "poop_at": oldest["at"],
+            "poop_time": (local_text(oldest["at"]) or "")[11:16],
+            "poop_age_min": oldest["age_min"],
+            "night": row["night"],
+            "nobody_home": row["nobody_home"],
+            "stay_s": row["stay_s"],
+            "outcome": row["outcome"],
+            "coprophagy": row["coprophagy"],
+            "dropped": row.get("dropped"),
+            "unmarked": self.returns.view()["unmarked"],
+        }, ensure_ascii=False), False)  # fmt: skip
+
+    async def _cmd_return_mark(self, data: dict) -> None:
+        """`ellie/cmd/return_mark` the owner checked the Tapo: what she really did (spec 017)."""
+        return_id, mark = data.get("return_id"), data.get("mark")
+        if not isinstance(return_id, str) or not isinstance(mark, str):
+            log.warning("return_mark ignored: needs return_id and mark")
+            return
+        row = self.returns.mark(return_id, mark, self._clock())
+        if row is None:
+            log.warning("return_mark ignored: unknown return %s or mark %s", return_id, mark)
+            return
+        log.info("return %s marked %s (by %s)", return_id, mark, self._by(data))
+        await self.publish_state()
+
+    async def _cmd_home(self, data: dict) -> None:
+        """`ellie/cmd/home` how many people HA sees at home (zone.home), for the returns record."""
+        count = data.get("count")
+        if isinstance(count, int) and not isinstance(count, bool) and count >= 0:
+            self._people_home = count
+
+    async def _cmd_treat_session(self, data: dict) -> None:
+        """`ellie/cmd/treat_session` "Ellie comendo aqui agora": keep the clip of her eating (spec 017)."""
+        tap = self._clock()
+        at = data.get("at")
+        if isinstance(at, str) and at.strip():
+            try:
+                tap = datetime.fromisoformat(at.strip()).replace(tzinfo=LOCAL_TZ).astimezone(UTC)
+            except ValueError:
+                log.warning("treat_session: bad time %r, using now", at)
+        tap = tap.replace(microsecond=0)
+        if not self.treats.accept(tap):
+            log.info("treat_session at %s ignored: same session as the previous tap", tap)
+            return
+        ir = None
+        try:
+            jpeg, _fallback = await self._frame()
+            ir = is_infrared(jpeg)
+        except FrameError:
+            log.warning("treat_session: no frame for the day/night label")
+        note = data.get("note") if isinstance(data.get("note"), str) else None
+        self._spawn(self._save_treat(tap, ir, note))
+
+    async def _save_treat(self, tap: datetime, ir: bool | None, note: str | None) -> None:
+        await asyncio.sleep(self.treat_fetch_delay_s)
+        clip, status = None, "error"
+        if self._fetch_clip is not None:
+            try:
+                clip = await self._fetch_clip(*window(tap))
+                status = "saved" if clip else "no_video"
+            except FrameError as exc:
+                log.warning("treat_session %s: %s", tap, exc)
+        row = self.treats.save(tap, ir, clip, status, note)
+        log.info("treat session %s: %s (ir=%s)", row["session_id"], row["status"], ir)
+        view = self.treats.view()
+        await self._publish("ellie/treat_session", json.dumps({
+            "session_id": row["session_id"], "status": row["status"], "ir": ir,
+            "count": view["count"], "day": view["day"], "night": view["night"],
+        }), False)  # fmt: skip
+        await self.publish_state()
 
     def _spawn(self, coro: Coroutine[Any, Any, Any]) -> None:
         task = asyncio.create_task(coro)

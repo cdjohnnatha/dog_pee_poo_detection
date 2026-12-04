@@ -75,6 +75,31 @@ async def fetch_latest(
     return resp.content
 
 
+async def fetch_range_clip(
+    client: httpx.AsyncClient,
+    frigate_url: str,
+    camera: str,
+    start: int,
+    end: int,
+    timeout: float = 60.0,
+) -> bytes | None:
+    """Frigate's recording of [start, end] (unix seconds) as mp4 (spec 017 treat sessions).
+
+    None when Frigate has no recording there (HTTP 400 "No recordings found", motion retention);
+    FrameError on any other failure.
+    """
+    url = f"{frigate_url}/api/{camera}/start/{start}/end/{end}/clip.mp4"
+    try:
+        resp = await client.get(url, timeout=timeout)
+    except httpx.HTTPError as exc:
+        raise FrameError(f"Frigate clip failed: {exc!r}") from exc
+    if resp.status_code == 400 and b"No recordings" in resp.content:
+        return None
+    if resp.status_code != 200 or not resp.content:
+        raise FrameError(f"Frigate clip returned HTTP {resp.status_code}")
+    return resp.content
+
+
 async def fetch_snapshot(
     client: httpx.AsyncClient, frigate_url: str, event_id: str, timeout: float = 10.0
 ) -> bytes | None:

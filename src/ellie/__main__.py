@@ -101,6 +101,9 @@ async def main() -> None:
             download_clip=lambda event_id, visit_id: evidence.download_clip(
                 http, options.frigate_url, event_id, visit_id
             ),
+            fetch_clip=lambda start, end: frames.fetch_range_clip(
+                http, options.frigate_url, options.camera, start, end
+            ),
         )
         await service.recover()
 

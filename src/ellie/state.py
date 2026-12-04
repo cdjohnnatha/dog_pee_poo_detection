@@ -97,6 +97,8 @@ def build_state(
     now: datetime,
     usd_to_eur: float,
     pad: dict | None = None,
+    returns: dict | None = None,
+    treats: dict | None = None,
 ) -> dict[str, Any]:
     counting = Counting(store)
     summary = counting.summary(now)
@@ -148,6 +150,10 @@ def build_state(
         },
         "floor_pee": _floor_view(evidence, store.open_floor_pees()),
         "coprophagy": _coprophagy_view(store, evidence, now),
+        # spec 017 (detect only): returns to an uncleared poop, treat-session clips
+        "poop_returns": returns or {"unmarked": 0, "total": 0, "last": None, "recent": []},
+        "treat_sessions": treats
+        or {"count": 0, "day": 0, "night": 0, "no_video": 0, "goal": 25, "last": None},
         "last_visit": None
         if last_visit is None
         else {
