@@ -48,6 +48,8 @@ IDS = {
     "sensor.ellie_poop_interval_hours",
     "sensor.ellie_poop_per_day",
     "sensor.ellie_coprophagy_30d",
+    "sensor.ellie_poop_returns",
+    "sensor.ellie_treat_sessions",
 }
 ABBREV = {
     "dev",
@@ -93,6 +95,13 @@ FULL = {
         "where": "beside_tray",
         "image": "p.jpg",
     },
+    "poop_returns": {
+        "unmarked": 1,
+        "total": 1,
+        "last": {"return_id": "r_v_20261201_050230", "mark": None},
+        "recent": [{"return_id": "r_v_20261201_050230", "mark": None}],
+    },
+    "treat_sessions": {"count": 3, "day": 2, "night": 1, "no_video": 0, "goal": 25, "last": None},
     "coprophagy": {
         "eaten_30d": 1,
         "suspected": 0,
@@ -201,6 +210,7 @@ NULLED = {
     "last_pee": None,
     "last_poop": None,
     "coprophagy": {"eaten_30d": 0, "suspected": 0, "last": None},
+    "poop_returns": {"unmarked": 0, "total": 0, "last": None, "recent": []},
     "floor_pee": {
         "on": False,
         "count": 0,

@@ -277,6 +277,42 @@ def _specs(analysers: Sequence[str]) -> list[tuple[str, str, dict[str, Any]]]:
         ),
         (
             "sensor",
+            "poop_returns",
+            {
+                # spec 017: returns to an uncleared poop, not yet checked by the owner (detect only)
+                "name": "Voltas ao cocô a conferir",
+                "state_class": "measurement",
+                "icon": "mdi:emoticon-poop-outline",
+                "value_template": _val("poop_returns.unmarked"),
+                "json_attributes_topic": STATE_TOPIC,
+                "json_attributes_template": _attrs(
+                    total="value_json.poop_returns.total",
+                    last="value_json.poop_returns['last']",
+                    recent="value_json.poop_returns.recent",
+                ),
+            },
+        ),
+        (
+            "sensor",
+            "treat_sessions",
+            {
+                # spec 017: clips of Ellie eating next to the tray (eating dataset)
+                "name": "Sessões de petisco",
+                "state_class": "measurement",
+                "icon": "mdi:food-drumstick",
+                "value_template": _val("treat_sessions.count"),
+                "json_attributes_topic": STATE_TOPIC,
+                "json_attributes_template": _attrs(
+                    day="value_json.treat_sessions.day",
+                    night="value_json.treat_sessions.night",
+                    no_video="value_json.treat_sessions.no_video",
+                    goal="value_json.treat_sessions.goal",
+                    last="value_json.treat_sessions['last']",
+                ),
+            },
+        ),
+        (
+            "sensor",
             "coprophagy_30d",
             {
                 # poops she ate (ADR-0035): only the owner's "Comeu" counts
