@@ -37,6 +37,8 @@ def test_report_finds_a_later_ring_frame_and_pairs_pad_changes(tmp_path):
             "local": {"answer": "uncertain"},
         }
     )
+    # burst rows share the file but have no started_at: the report must skip them
+    ring.shadow_visit({"kind": "burst", "visit_id": "v_20261122_090000", "best": None})
     ring.shadow_pad_change({"at": "2026-11-22T09:10:00+00:00", "source": "visit"})
     (tmp_path / "dataset").mkdir()
     (tmp_path / "dataset" / "labels.jsonl").write_text(

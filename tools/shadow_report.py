@@ -73,7 +73,11 @@ def gates(before_small: bytes, cand_small: bytes, fb: dict, fc: dict) -> list[st
 def report(root: Path, now: datetime) -> dict:
     rdir = root / "ring"
     index = sorted(rows(rdir / "index.jsonl"), key=lambda r: r["at"])
-    visits = sorted(rows(rdir / "shadow_visits.jsonl"), key=lambda r: r["started_at"])
+    # shadow_visits.jsonl also carries burst rows ("kind": "burst", no started_at): skip them here.
+    visits = sorted(
+        (r for r in rows(rdir / "shadow_visits.jsonl") if r.get("kind") != "burst" and "started_at" in r),
+        key=lambda r: r["started_at"],
+    )
     labels = {r["visit_id"]: r for r in rows(root / "dataset" / "labels.jsonl")}
     out_visits = []
     for i, v in enumerate(visits):
