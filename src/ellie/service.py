@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from ellie import burst, discovery, feeder, health, review_images
+from ellie import burst, discovery, feeder, health, health_report, review_images
 from ellie.analysers.base import Analyser, AnalyserError
 from ellie.census import FOUND_PEE_REASON, found_pee_times, is_found_pee, missing_pees
 from ellie.counting import LOCAL_TZ, Counting, local_date
@@ -227,6 +227,9 @@ class Service(PadsMixin):
             "feeder_schedule": self._cmd_feeder_schedule,
             "feeder_import": self._cmd_feeder_import,
             "bout_label": self._cmd_bout_label,
+            "health_period": self._cmd_health_period,
+            "health_report": self._cmd_health_report,
+            "health_export": self._cmd_health_export,
         }
         self._tasks: set[asyncio.Task] = set()
         self._alerts_sent: dict[str, datetime] = {}
@@ -234,6 +237,8 @@ class Service(PadsMixin):
         self._inflight: set[str] = set()  # visit/presence ids with an analysis running
         self._image_keys: dict[str, str] = {}
         self._poop_asked: set[str] = set()  # visits whose poop question was already sent
+        self._period: tuple[date | None, date | None] = (None, None)  # summary period (spec 019)
+        self._last_export: date | None = None
         self._bouts = feeder.BoutPairer()
         self._slots = feeder.parse_schedule(store.get_setting("feeder_schedule_raw"))
         self._health_sent: dict[str, str] = {}  # last payload per ellie/health/* topic (spec 019)
@@ -337,6 +342,9 @@ class Service(PadsMixin):
             self._last_purge = local.date()  # once a day, after 03:30 local
             stats = await asyncio.to_thread(self.evidence.purge, now)
             log.info("retention: %s", stats)
+        if (local.hour, local.minute) >= (3, 30) and self._last_export != local.date():
+            self._last_export = local.date()  # the readable CSV history, once a day (FR-023)
+            await self._export_health(now)
         if feeder.close_days(self.store, self._slots, now):  # daily food record, 23:30 local
             await self.publish_health()
         await self.publish_state()
@@ -698,6 +706,65 @@ class Service(PadsMixin):
         )  # a closed day follows the answer
         await self.publish_health()
 
+    def _health_folder(self) -> Path:
+        return self.evidence.root / "health"
+
+    async def _export_health(self, now: datetime) -> None:
+        try:
+            # the store belongs to this thread; the files are small, so no worker thread
+            health_report.export_csv(self.store, self._slots, now, self._health_folder() / "export")
+        except OSError as exc:
+            log.warning("health export failed: %s", exc)
+
+    async def _cmd_health_export(self, data: dict) -> None:
+        """`ellie/cmd/health_export`: rewrite the CSV files now."""
+        await self._export_health(self._clock())
+
+    @staticmethod
+    def _day(value: Any) -> date | None:
+        try:
+            return date.fromisoformat(value) if isinstance(value, str) else None
+        except ValueError:
+            return None
+
+    async def _cmd_health_period(self, data: dict) -> None:
+        """`ellie/cmd/health_period {"start", "end"}`: the period of the published summary."""
+        self._period = (self._day(data.get("start")), self._day(data.get("end")))
+        await self.publish_health()
+
+    async def _cmd_health_report(self, data: dict) -> None:
+        """`ellie/cmd/health_report {"start", "end"}`: build the PDF, then publish its file name."""
+        now = self._clock()
+        today = now.astimezone(LOCAL_TZ).date()
+        start, end = health_report.clamp_period(
+            self._day(data.get("start")), self._day(data.get("end")), today
+        )
+        folder = self._health_folder() / "reports"
+        name = (
+            f"ellie-saude_{start:%Y%m%d}_{end:%Y%m%d}_{now.astimezone(LOCAL_TZ):%Y%m%d-%H%M%S}.pdf"
+        )
+        payload: dict[str, Any] = {
+            "state": iso(now),
+            "attrs": {"start": start.isoformat(), "end": end.isoformat()},
+        }
+        try:
+            data = health_report.summary(self.store, start, end, self._slots, now)
+            built = await asyncio.to_thread(self._build_report, data, folder / name, now)
+            payload["attrs"].update(file=str(built), status="ok")
+        except Exception as exc:  # the tab shows the error instead of a stale link
+            log.exception("health report failed")
+            payload["attrs"].update(file=None, status=f"error: {exc}")
+        await self._publish(
+            discovery.HEALTH_TOPICS["health_report"], json.dumps(payload, ensure_ascii=False), True
+        )
+
+    def _build_report(self, data: dict, out: Path, now: datetime) -> Path:
+        def photo_for(visit_id: str) -> Path | None:
+            photo = self.evidence.visit_dir(visit_id) / "after.jpg"
+            return photo if photo.exists() else None
+
+        return health_report.build_pdf(data, out, photo_for, now)
+
     async def _maybe_health_question(self, visit: dict) -> None:
         """One push question per counted poop, when it first becomes one (FR-003, ADR-0004)."""
         if visit["final_poop"] != "poop" or visit["health_question_at"] is not None:
@@ -737,9 +804,12 @@ class Service(PadsMixin):
             today_payload["attrs"]["meals"] = days[0]["meals"]
             today_payload["attrs"]["meals_totals"] = days[0]["totals"]
             today_payload["attrs"]["days"] = days[1:]
+        start, end = health_report.clamp_period(*self._period, today)
+        data = health_report.summary(self.store, start, end, self._slots, now)
         payloads = {
             "health_pending": {"state": len(items), "attrs": {"items": items}},
             "health_today": today_payload,
+            "health_summary": health_report.summary_payload(data),
         }
         for name, payload in payloads.items():
             text = json.dumps(payload, ensure_ascii=False, sort_keys=True)

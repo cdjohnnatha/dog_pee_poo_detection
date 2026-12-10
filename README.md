@@ -68,6 +68,15 @@ Version 3.12.0 adds the owner's health record (kept until the owner deletes it, 
 - One question per newly counted poop on `ellie/health/question` (not retained, never for manual poops or
   poops older than the record); Home Assistant turns it into a push.
 - Commands (HA publishes): `ellie/cmd/health_ok`, `health_answer`, `health_poop`, `health_observation`.
-- Sensors (retained, `{"state", "attrs"}`): `ellie/health/pending`, `ellie/health/today`.
+- Sensors (retained, `{"state", "attrs"}`): `ellie/health/pending`, `ellie/health/today`, `ellie/health/summary`,
+  `ellie/health/report`.
+- Meals (`feeder.py`): from the Xiaomi feeder events (`feeder_event`: serving, eating bout, bowl weight) and its
+  schedule (`feeder_schedule`) the app builds one meal per serving: expected grams, grams dropped, minutes until
+  she went to eat, grams eaten. A big abrupt drop 60+ min after serving is asked as "Ela comeu / Eu tirei"
+  (`bout_label`); an owner-removed bout does not count as eaten and shows when it left the bowl. Unanswered for
+  24 h counts as eaten but stays flagged. From 23:30 local each day is recorded in `meal_day`.
+- Period summary (`health_period`), PDF (`health_report`, files in `/media/ellie/health/reports/`, never
+  deleted) and a daily CSV export (`health_export`, `/media/ellie/health/export/`).
+- Backfill: `tools/import_feeder_history.py` (HA history API, kept 60 days) then `ellie/cmd/feeder_import`.
 
 Contracts: `specs/019-ellie-vet-health-log/contracts/mqtt.md` in the Home Assistant config repo.
