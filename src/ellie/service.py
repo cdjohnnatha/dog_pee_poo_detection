@@ -807,7 +807,14 @@ class Service(PadsMixin):
         start, end = health_report.clamp_period(*self._period, today)
         data = health_report.summary(self.store, start, end, self._slots, now)
         payloads = {
-            "health_pending": {"state": len(items), "attrs": {"items": items}},
+            "health_pending": {
+                "state": len(items),
+                "attrs": {
+                    "items": items,
+                    "poops": sum(1 for i in items if i["kind"] == "poop"),
+                    "removals": sum(1 for i in items if i["kind"] == "removal"),
+                },
+            },
             "health_today": today_payload,
             "health_summary": health_report.summary_payload(data),
         }
