@@ -26,7 +26,7 @@ def visit(vid="v_20260101_100000", **over):
 
 
 def test_migration_creates_tables(store):
-    assert store.schema_version() == len(MIGRATIONS) == 14
+    assert store.schema_version() == len(MIGRATIONS) == 15
     names = {r[0] for r in store._db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     assert {"visits", "analyses", "settings"} <= names
 
@@ -35,7 +35,7 @@ def test_migration_twice_is_noop(tmp_path):
     path = str(tmp_path / "x.db")
     Store(path).close()
     s = Store(path)
-    assert s.schema_version() == 14
+    assert s.schema_version() == 15
     s.close()
 
 
@@ -228,7 +228,7 @@ def test_migration_12_keeps_old_labels_and_accepts_tray_moved(tmp_path):
         pass
     db.close()
     s = Store(path)
-    assert s.schema_version() == 14
+    assert s.schema_version() == 15
     (old,) = s.labels_for("v1")
     assert (old["label"], old["doubt_photos"], old["doubt_reason"]) == ("no_pee", "after", "glare")
     s.insert_label("v1", "no_pee", "dashboard", None, "no_pee",

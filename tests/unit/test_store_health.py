@@ -51,7 +51,7 @@ def test_migration_14_marks_existing_poops_so_no_push_flood(tmp_path):
     db.commit()
     db.close()
     s = Store(path)
-    assert s.schema_version() == 14
+    assert s.schema_version() == len(MIGRATIONS)
     assert s.get_visit("v_old")["health_question_at"] == "migration"
     assert s.get_visit("v_nopoop")["health_question_at"] is None
     s.close()

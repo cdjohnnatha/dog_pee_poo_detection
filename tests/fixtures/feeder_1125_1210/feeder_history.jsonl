@@ -1,0 +1,659 @@
+{"kind": "serving", "at": "2026-11-24T22:41:39Z", "grams": 10, "feeding_type": 0}
+{"kind": "bout", "at": "2026-11-24T22:43:30Z", "grams": 8, "status": 0}
+{"kind": "weight", "at": "2026-11-25T00:00:00Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-25T07:30:25Z", "grams": 30.0}
+{"kind": "weight", "at": "2026-11-25T07:30:36Z", "grams": 38.0}
+{"kind": "serving", "at": "2026-11-25T07:30:37Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-25T07:43:27Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-11-25T07:43:50Z", "grams": 45.0}
+{"kind": "weight", "at": "2026-11-25T07:44:03Z", "grams": 44.0}
+{"kind": "weight", "at": "2026-11-25T07:44:13Z", "grams": 43.0}
+{"kind": "bout", "at": "2026-11-25T07:44:30Z", "grams": 16, "status": 1}
+{"kind": "bout", "at": "2026-11-25T07:44:31Z", "grams": 16, "status": 0}
+{"kind": "weight", "at": "2026-11-25T07:44:32Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-11-25T07:45:18Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-11-25T07:45:27Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-11-25T07:45:39Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-11-25T07:46:25Z", "grams": 8.0}
+{"kind": "weight", "at": "2026-11-25T07:46:32Z", "grams": 7.0}
+{"kind": "weight", "at": "2026-11-25T07:47:16Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-25T07:47:27Z", "grams": 40, "status": 1}
+{"kind": "bout", "at": "2026-11-25T07:47:28Z", "grams": 24, "status": 0}
+{"kind": "weight", "at": "2026-11-25T12:30:20Z", "grams": 23.0}
+{"kind": "serving", "at": "2026-11-25T12:30:22Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-25T13:31:52Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-11-25T13:56:52Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-11-25T13:58:04Z", "grams": 13.0}
+{"kind": "weight", "at": "2026-11-25T13:58:21Z", "grams": 9.0}
+{"kind": "weight", "at": "2026-11-25T13:58:45Z", "grams": 5.0}
+{"kind": "weight", "at": "2026-11-25T13:59:04Z", "grams": 2.0}
+{"kind": "weight", "at": "2026-11-25T13:59:12Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-25T13:59:24Z", "grams": 62, "status": 1}
+{"kind": "bout", "at": "2026-11-25T13:59:25Z", "grams": 22, "status": 0}
+{"kind": "weight", "at": "2026-11-25T20:11:25Z", "grams": 32.0}
+{"kind": "weight", "at": "2026-11-25T20:11:35Z", "grams": 40.0}
+{"kind": "serving", "at": "2026-11-25T20:11:37Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-25T23:14:58Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-11-25T23:15:36Z", "grams": 10.0}
+{"kind": "bout", "at": "2026-11-25T23:15:58Z", "grams": 80, "status": 1}
+{"kind": "bout", "at": "2026-11-25T23:15:59Z", "grams": 18, "status": 0}
+{"kind": "weight", "at": "2026-11-25T23:16:02Z", "grams": 2.0}
+{"kind": "weight", "at": "2026-11-25T23:16:21Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-25T23:17:54Z", "grams": 103, "status": 1}
+{"kind": "bout", "at": "2026-11-25T23:17:55Z", "grams": 23, "status": 0}
+{"kind": "weight", "at": "2026-11-26T07:30:24Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-11-26T07:30:26Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-26T07:52:12Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-11-26T07:52:45Z", "grams": 41.0}
+{"kind": "weight", "at": "2026-11-26T07:52:52Z", "grams": 39.0}
+{"kind": "bout", "at": "2026-11-26T07:53:15Z", "grams": 15, "status": 1}
+{"kind": "bout", "at": "2026-11-26T07:53:16Z", "grams": 15, "status": 0}
+{"kind": "weight", "at": "2026-11-26T07:54:47Z", "grams": 6.0}
+{"kind": "weight", "at": "2026-11-26T07:55:40Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-26T07:55:51Z", "grams": 36, "status": 1}
+{"kind": "bout", "at": "2026-11-26T07:55:52Z", "grams": 21, "status": 0}
+{"kind": "weight", "at": "2026-11-26T12:30:18Z", "grams": 25.0}
+{"kind": "serving", "at": "2026-11-26T12:30:22Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-26T12:50:03Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-11-26T12:50:31Z", "grams": 18.0}
+{"kind": "weight", "at": "2026-11-26T12:50:40Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-26T12:51:00Z", "grams": 12.0}
+{"kind": "weight", "at": "2026-11-26T12:51:36Z", "grams": 6.0}
+{"kind": "bout", "at": "2026-11-26T12:51:42Z", "grams": 49, "status": 1}
+{"kind": "bout", "at": "2026-11-26T12:51:43Z", "grams": 13, "status": 0}
+{"kind": "weight", "at": "2026-11-26T12:52:25Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-26T12:53:37Z", "grams": 62, "status": 1}
+{"kind": "bout", "at": "2026-11-26T12:53:38Z", "grams": 13, "status": 0}
+{"kind": "weight", "at": "2026-11-26T16:01:28Z", "grams": null}
+{"kind": "weight", "at": "2026-11-26T16:01:31Z", "grams": null}
+{"kind": "weight", "at": "2026-11-26T16:01:34Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-26T19:59:55Z", "grams": null}
+{"kind": "weight", "at": "2026-11-26T19:59:59Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-26T20:11:25Z", "grams": 36.0}
+{"kind": "serving", "at": "2026-11-26T20:11:26Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-26T20:11:39Z", "grams": 37.0}
+{"kind": "weight", "at": "2026-11-26T20:11:50Z", "grams": 62.0}
+{"kind": "weight", "at": "2026-11-26T20:11:59Z", "grams": 63.0}
+{"kind": "weight", "at": "2026-11-26T20:12:16Z", "grams": 73.0}
+{"kind": "weight", "at": "2026-11-26T20:12:40Z", "grams": 45.0}
+{"kind": "weight", "at": "2026-11-26T20:12:47Z", "grams": 46.0}
+{"kind": "weight", "at": "2026-11-26T20:13:11Z", "grams": 56.0}
+{"kind": "weight", "at": "2026-11-26T20:13:23Z", "grams": 54.0}
+{"kind": "weight", "at": "2026-11-26T20:13:29Z", "grams": 53.0}
+{"kind": "weight", "at": "2026-11-26T20:13:47Z", "grams": 49.0}
+{"kind": "weight", "at": "2026-11-26T20:14:04Z", "grams": 45.0}
+{"kind": "weight", "at": "2026-11-26T20:14:49Z", "grams": 37.0}
+{"kind": "weight", "at": "2026-11-26T20:16:17Z", "grams": 13.0}
+{"kind": "weight", "at": "2026-11-26T20:17:07Z", "grams": 3.0}
+{"kind": "bout", "at": "2026-11-26T20:17:11Z", "grams": 95, "status": 1}
+{"kind": "bout", "at": "2026-11-26T20:17:12Z", "grams": 33, "status": 0}
+{"kind": "weight", "at": "2026-11-26T20:17:29Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-26T20:18:36Z", "grams": 99, "status": 1}
+{"kind": "bout", "at": "2026-11-26T20:18:37Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-11-26T21:34:52Z", "grams": null}
+{"kind": "weight", "at": "2026-11-26T21:34:53Z", "grams": null}
+{"kind": "weight", "at": "2026-11-26T21:34:57Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-27T07:30:19Z", "grams": 13.0}
+{"kind": "weight", "at": "2026-11-27T07:30:26Z", "grams": 20.0}
+{"kind": "weight", "at": "2026-11-27T07:30:33Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-11-27T07:30:44Z", "grams": 35.0}
+{"kind": "serving", "at": "2026-11-27T07:30:48Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-27T07:30:58Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-27T07:31:12Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-11-27T07:31:26Z", "grams": 56.0}
+{"kind": "weight", "at": "2026-11-27T07:31:40Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-11-27T07:31:49Z", "grams": 25.0}
+{"kind": "bout", "at": "2026-11-27T07:32:52Z", "grams": 11, "status": 1}
+{"kind": "bout", "at": "2026-11-27T07:32:53Z", "grams": 11, "status": 0}
+{"kind": "weight", "at": "2026-11-27T07:33:15Z", "grams": 82.0}
+{"kind": "weight", "at": "2026-11-27T07:33:46Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-27T07:34:49Z", "grams": 36, "status": 1}
+{"kind": "bout", "at": "2026-11-27T07:34:50Z", "grams": 25, "status": 0}
+{"kind": "weight", "at": "2026-11-27T12:30:12Z", "grams": 10.0}
+{"kind": "weight", "at": "2026-11-27T12:30:18Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-27T12:30:25Z", "grams": 25.0}
+{"kind": "serving", "at": "2026-11-27T12:30:27Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-27T12:32:22Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-11-27T12:32:24Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-11-27T12:32:42Z", "grams": 8.0}
+{"kind": "serving", "at": "2026-11-27T12:32:44Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-11-27T12:32:55Z", "grams": 18.0}
+{"kind": "serving", "at": "2026-11-27T12:32:58Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-11-27T12:33:13Z", "grams": 32.0}
+{"kind": "weight", "at": "2026-11-27T12:33:29Z", "grams": 31.0}
+{"kind": "bout", "at": "2026-11-27T12:33:44Z", "grams": 70, "status": 1}
+{"kind": "bout", "at": "2026-11-27T12:33:45Z", "grams": 34, "status": 0}
+{"kind": "weight", "at": "2026-11-27T12:35:31Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-27T12:36:35Z", "grams": 89, "status": 1}
+{"kind": "bout", "at": "2026-11-27T12:36:36Z", "grams": 19, "status": 0}
+{"kind": "weight", "at": "2026-11-27T20:11:15Z", "grams": 12.0}
+{"kind": "weight", "at": "2026-11-27T20:11:22Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-11-27T20:11:33Z", "grams": 29.0}
+{"kind": "weight", "at": "2026-11-27T20:11:40Z", "grams": 39.0}
+{"kind": "serving", "at": "2026-11-27T20:11:44Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-27T20:18:47Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-11-27T20:19:05Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-11-27T20:19:23Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-27T20:20:02Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-11-27T20:20:11Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-27T20:20:20Z", "grams": 25.0}
+{"kind": "bout", "at": "2026-11-27T20:20:26Z", "grams": 94, "status": 1}
+{"kind": "bout", "at": "2026-11-27T20:20:27Z", "grams": 5, "status": 0}
+{"kind": "weight", "at": "2026-11-27T20:20:31Z", "grams": 10.0}
+{"kind": "weight", "at": "2026-11-27T20:21:05Z", "grams": 13.0}
+{"kind": "weight", "at": "2026-11-27T20:21:14Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-27T20:22:28Z", "grams": 129, "status": 1}
+{"kind": "bout", "at": "2026-11-27T20:22:29Z", "grams": 35, "status": 0}
+{"kind": "weight", "at": "2026-11-28T07:30:23Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-11-28T07:30:29Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-11-28T07:30:33Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-28T07:51:40Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-11-28T08:13:08Z", "grams": 32.0}
+{"kind": "weight", "at": "2026-11-28T08:13:15Z", "grams": 30.0}
+{"kind": "weight", "at": "2026-11-28T08:13:22Z", "grams": 29.0}
+{"kind": "weight", "at": "2026-11-28T08:13:28Z", "grams": 27.0}
+{"kind": "weight", "at": "2026-11-28T08:13:42Z", "grams": 25.0}
+{"kind": "bout", "at": "2026-11-28T08:14:19Z", "grams": 5, "status": 1}
+{"kind": "weight", "at": "2026-11-28T08:14:19Z", "grams": 12.0}
+{"kind": "bout", "at": "2026-11-28T08:14:20Z", "grams": 5, "status": 0}
+{"kind": "weight", "at": "2026-11-28T08:14:26Z", "grams": 11.0}
+{"kind": "weight", "at": "2026-11-28T08:14:33Z", "grams": 10.0}
+{"kind": "bout", "at": "2026-11-28T08:15:22Z", "grams": 23, "status": 1}
+{"kind": "bout", "at": "2026-11-28T08:15:23Z", "grams": 18, "status": 0}
+{"kind": "weight", "at": "2026-11-28T08:15:35Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-28T08:16:39Z", "grams": 36, "status": 1}
+{"kind": "bout", "at": "2026-11-28T08:16:40Z", "grams": 13, "status": 0}
+{"kind": "weight", "at": "2026-11-28T12:30:10Z", "grams": 8.0}
+{"kind": "weight", "at": "2026-11-28T12:30:23Z", "grams": 26.0}
+{"kind": "serving", "at": "2026-11-28T12:30:26Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-28T12:36:05Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-11-28T12:36:16Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-11-28T12:36:35Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-11-28T12:37:44Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-28T12:38:48Z", "grams": 64, "status": 1}
+{"kind": "bout", "at": "2026-11-28T12:38:49Z", "grams": 28, "status": 0}
+{"kind": "weight", "at": "2026-11-28T17:05:06Z", "grams": null}
+{"kind": "weight", "at": "2026-11-28T17:05:11Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-28T20:11:17Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-11-28T20:11:23Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-11-28T20:11:29Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-11-28T20:11:32Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-28T21:47:13Z", "grams": 21.0}
+{"kind": "bout", "at": "2026-11-28T21:48:15Z", "grams": 77, "status": 1}
+{"kind": "bout", "at": "2026-11-28T21:48:16Z", "grams": 13, "status": 0}
+{"kind": "weight", "at": "2026-11-28T21:48:33Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-28T21:49:36Z", "grams": 99, "status": 1}
+{"kind": "bout", "at": "2026-11-28T21:49:37Z", "grams": 22, "status": 0}
+{"kind": "serving", "at": "2026-11-28T22:36:53Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-11-28T22:37:17Z", "grams": 5.0}
+{"kind": "weight", "at": "2026-11-28T22:37:23Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-28T22:38:42Z", "grams": 107, "status": 1}
+{"kind": "bout", "at": "2026-11-28T22:38:43Z", "grams": 8, "status": 0}
+{"kind": "weight", "at": "2026-11-29T07:30:11Z", "grams": 15.0}
+{"kind": "weight", "at": "2026-11-29T07:30:18Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-11-29T07:30:30Z", "grams": 36.0}
+{"kind": "serving", "at": "2026-11-29T07:30:32Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-29T08:01:33Z", "grams": 32.0}
+{"kind": "weight", "at": "2026-11-29T08:01:51Z", "grams": 27.0}
+{"kind": "weight", "at": "2026-11-29T08:02:06Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-11-29T08:02:20Z", "grams": 20.0}
+{"kind": "bout", "at": "2026-11-29T08:03:10Z", "grams": 13, "status": 1}
+{"kind": "bout", "at": "2026-11-29T08:03:11Z", "grams": 13, "status": 0}
+{"kind": "weight", "at": "2026-11-29T08:03:41Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-29T08:04:45Z", "grams": 38, "status": 1}
+{"kind": "bout", "at": "2026-11-29T08:04:46Z", "grams": 25, "status": 0}
+{"kind": "weight", "at": "2026-11-29T12:30:11Z", "grams": 6.0}
+{"kind": "weight", "at": "2026-11-29T12:30:17Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-29T12:30:25Z", "grams": 26.0}
+{"kind": "serving", "at": "2026-11-29T12:30:26Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-29T12:47:40Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-11-29T12:48:53Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-11-29T12:49:11Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-29T12:50:15Z", "grams": 66, "status": 1}
+{"kind": "bout", "at": "2026-11-29T12:50:16Z", "grams": 28, "status": 0}
+{"kind": "weight", "at": "2026-11-29T20:11:10Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-29T20:11:16Z", "grams": 20.0}
+{"kind": "weight", "at": "2026-11-29T20:11:28Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-11-29T20:11:31Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-29T20:54:07Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T21:00:36Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-29T21:11:25Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T21:27:55Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-29T21:31:05Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T23:10:27Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-29T23:10:45Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T23:22:01Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-29T23:22:22Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T23:26:36Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-29T23:26:43Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-11-29T23:29:58Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-11-30T07:30:11Z", "grams": 42.0}
+{"kind": "weight", "at": "2026-11-30T07:30:31Z", "grams": 68.0}
+{"kind": "serving", "at": "2026-11-30T07:30:33Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-30T07:38:55Z", "grams": 42.0}
+{"kind": "bout", "at": "2026-11-30T07:39:59Z", "grams": 26, "status": 1}
+{"kind": "bout", "at": "2026-11-30T07:40:00Z", "grams": 26, "status": 0}
+{"kind": "weight", "at": "2026-11-30T07:53:03Z", "grams": 41.0}
+{"kind": "weight", "at": "2026-11-30T07:53:55Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-11-30T07:54:35Z", "grams": 17.0}
+{"kind": "weight", "at": "2026-11-30T07:54:42Z", "grams": 16.0}
+{"kind": "bout", "at": "2026-11-30T07:55:46Z", "grams": 53, "status": 1}
+{"kind": "bout", "at": "2026-11-30T07:55:47Z", "grams": 27, "status": 0}
+{"kind": "weight", "at": "2026-11-30T07:55:48Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-30T07:56:55Z", "grams": 70, "status": 1}
+{"kind": "bout", "at": "2026-11-30T07:56:56Z", "grams": 17, "status": 0}
+{"kind": "weight", "at": "2026-11-30T09:43:31Z", "grams": 18.0}
+{"kind": "weight", "at": "2026-11-30T09:43:50Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-30T11:31:35Z", "grams": null}
+{"kind": "weight", "at": "2026-11-30T11:31:37Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-30T12:30:10Z", "grams": 7.0}
+{"kind": "weight", "at": "2026-11-30T12:30:16Z", "grams": 14.0}
+{"kind": "weight", "at": "2026-11-30T12:30:23Z", "grams": 22.0}
+{"kind": "serving", "at": "2026-11-30T12:30:25Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-30T13:18:42Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-11-30T13:18:47Z", "grams": 15.0}
+{"kind": "weight", "at": "2026-11-30T13:18:53Z", "grams": 14.0}
+{"kind": "weight", "at": "2026-11-30T13:19:18Z", "grams": 5.0}
+{"kind": "weight", "at": "2026-11-30T13:19:36Z", "grams": 2.0}
+{"kind": "bout", "at": "2026-11-30T13:19:46Z", "grams": 86, "status": 1}
+{"kind": "weight", "at": "2026-11-30T13:19:46Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-30T13:19:47Z", "grams": 16, "status": 0}
+{"kind": "bout", "at": "2026-11-30T13:20:50Z", "grams": 94, "status": 1}
+{"kind": "bout", "at": "2026-11-30T13:20:51Z", "grams": 8, "status": 0}
+{"kind": "weight", "at": "2026-11-30T14:44:23Z", "grams": null}
+{"kind": "weight", "at": "2026-11-30T14:44:25Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-11-30T20:11:11Z", "grams": 12.0}
+{"kind": "weight", "at": "2026-11-30T20:11:17Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-11-30T20:11:28Z", "grams": 32.0}
+{"kind": "serving", "at": "2026-11-30T20:11:32Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-11-30T20:15:19Z", "grams": 42.0}
+{"kind": "serving", "at": "2026-11-30T20:15:22Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-11-30T20:47:09Z", "grams": 41.0}
+{"kind": "weight", "at": "2026-11-30T20:48:07Z", "grams": 40.0}
+{"kind": "weight", "at": "2026-11-30T20:48:18Z", "grams": 39.0}
+{"kind": "weight", "at": "2026-11-30T20:48:57Z", "grams": 30.0}
+{"kind": "bout", "at": "2026-11-30T20:49:21Z", "grams": 98, "status": 1}
+{"kind": "bout", "at": "2026-11-30T20:49:22Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-11-30T20:49:29Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-11-30T20:50:23Z", "grams": 7.0}
+{"kind": "bout", "at": "2026-11-30T20:50:31Z", "grams": 115, "status": 1}
+{"kind": "bout", "at": "2026-11-30T20:50:32Z", "grams": 17, "status": 0}
+{"kind": "weight", "at": "2026-11-30T20:50:57Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-11-30T20:52:01Z", "grams": 137, "status": 1}
+{"kind": "bout", "at": "2026-11-30T20:52:02Z", "grams": 22, "status": 0}
+{"kind": "weight", "at": "2026-12-01T07:30:22Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-01T07:30:29Z", "grams": 35.0}
+{"kind": "serving", "at": "2026-12-01T07:30:31Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-01T07:34:02Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-01T08:11:25Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-12-01T08:11:44Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-01T09:06:25Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-12-01T09:08:49Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-01T09:09:26Z", "grams": 25.0}
+{"kind": "bout", "at": "2026-12-01T09:10:30Z", "grams": 11, "status": 1}
+{"kind": "bout", "at": "2026-12-01T09:10:31Z", "grams": 11, "status": 0}
+{"kind": "weight", "at": "2026-12-01T09:10:54Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-01T09:12:14Z", "grams": 37, "status": 1}
+{"kind": "bout", "at": "2026-12-01T09:12:15Z", "grams": 26, "status": 0}
+{"kind": "weight", "at": "2026-12-01T10:32:47Z", "grams": null}
+{"kind": "weight", "at": "2026-12-01T10:32:52Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-01T10:49:51Z", "grams": null}
+{"kind": "weight", "at": "2026-12-01T10:49:55Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-01T12:30:11Z", "grams": 16.0}
+{"kind": "weight", "at": "2026-12-01T12:30:16Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-01T12:30:23Z", "grams": 26.0}
+{"kind": "serving", "at": "2026-12-01T12:30:25Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-01T15:31:57Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-01T15:32:31Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-01T15:53:14Z", "grams": 301.0}
+{"kind": "weight", "at": "2026-12-01T15:53:19Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-01T15:54:32Z", "grams": 65, "status": 1}
+{"kind": "bout", "at": "2026-12-01T15:54:33Z", "grams": 28, "status": 0}
+{"kind": "weight", "at": "2026-12-01T20:11:17Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-12-01T20:11:29Z", "grams": 37.0}
+{"kind": "serving", "at": "2026-12-01T20:11:32Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-01T20:12:03Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-01T20:12:11Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-12-01T20:12:21Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-01T20:12:34Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-01T20:13:02Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-12-01T20:13:47Z", "grams": 10.0}
+{"kind": "bout", "at": "2026-12-01T20:14:04Z", "grams": 92, "status": 1}
+{"kind": "bout", "at": "2026-12-01T20:14:05Z", "grams": 27, "status": 0}
+{"kind": "weight", "at": "2026-12-01T20:14:37Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-01T20:15:41Z", "grams": 103, "status": 1}
+{"kind": "bout", "at": "2026-12-01T20:15:42Z", "grams": 11, "status": 0}
+{"kind": "weight", "at": "2026-12-01T20:38:42Z", "grams": 9.0}
+{"kind": "serving", "at": "2026-12-01T20:38:44Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-12-01T20:39:12Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-01T20:40:17Z", "grams": 113, "status": 1}
+{"kind": "bout", "at": "2026-12-01T20:40:18Z", "grams": 10, "status": 0}
+{"kind": "weight", "at": "2026-12-02T07:30:16Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-02T07:30:27Z", "grams": 32.0}
+{"kind": "serving", "at": "2026-12-02T07:30:31Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-02T07:53:31Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-02T07:53:54Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-12-02T07:54:03Z", "grams": 27.0}
+{"kind": "bout", "at": "2026-12-02T07:54:56Z", "grams": 4, "status": 1}
+{"kind": "bout", "at": "2026-12-02T07:54:57Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-02T07:55:45Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-02T07:56:49Z", "grams": 34, "status": 1}
+{"kind": "bout", "at": "2026-12-02T07:56:50Z", "grams": 30, "status": 0}
+{"kind": "weight", "at": "2026-12-02T12:30:10Z", "grams": 18.0}
+{"kind": "weight", "at": "2026-12-02T12:30:16Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-02T12:30:22Z", "grams": 27.0}
+{"kind": "serving", "at": "2026-12-02T12:30:24Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-02T12:33:42Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-02T12:33:49Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-02T12:35:39Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-02T12:36:54Z", "grams": 23.0}
+{"kind": "bout", "at": "2026-12-02T12:37:56Z", "grams": 38, "status": 1}
+{"kind": "bout", "at": "2026-12-02T12:37:57Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-02T12:39:55Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-12-02T13:23:35Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-12-02T13:24:28Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-02T13:25:32Z", "grams": 62, "status": 1}
+{"kind": "bout", "at": "2026-12-02T13:25:33Z", "grams": 24, "status": 0}
+{"kind": "weight", "at": "2026-12-02T20:11:10Z", "grams": 8.0}
+{"kind": "weight", "at": "2026-12-02T20:11:28Z", "grams": 36.0}
+{"kind": "serving", "at": "2026-12-02T20:11:30Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-02T20:12:44Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-02T20:14:12Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-02T20:15:16Z", "grams": 99, "status": 1}
+{"kind": "bout", "at": "2026-12-02T20:15:17Z", "grams": 37, "status": 0}
+{"kind": "weight", "at": "2026-12-02T22:31:23Z", "grams": 8.0}
+{"kind": "serving", "at": "2026-12-02T22:31:26Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-12-02T22:32:26Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-02T22:33:30Z", "grams": 108, "status": 1}
+{"kind": "bout", "at": "2026-12-02T22:33:31Z", "grams": 9, "status": 0}
+{"kind": "weight", "at": "2026-12-03T03:18:21Z", "grams": null}
+{"kind": "weight", "at": "2026-12-03T03:18:26Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-03T07:30:10Z", "grams": 7.0}
+{"kind": "weight", "at": "2026-12-03T07:30:17Z", "grams": 14.0}
+{"kind": "weight", "at": "2026-12-03T07:30:23Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-03T07:30:30Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-12-03T07:30:32Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-03T07:31:33Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-03T07:31:58Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-03T07:32:20Z", "grams": 20.0}
+{"kind": "bout", "at": "2026-12-03T07:33:22Z", "grams": 14, "status": 1}
+{"kind": "bout", "at": "2026-12-03T07:33:23Z", "grams": 14, "status": 0}
+{"kind": "weight", "at": "2026-12-03T07:33:32Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-03T07:34:36Z", "grams": 36, "status": 1}
+{"kind": "bout", "at": "2026-12-03T07:34:37Z", "grams": 22, "status": 0}
+{"kind": "weight", "at": "2026-12-03T11:01:16Z", "grams": null}
+{"kind": "weight", "at": "2026-12-03T11:01:18Z", "grams": null}
+{"kind": "weight", "at": "2026-12-03T11:01:21Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-03T11:53:31Z", "grams": null}
+{"kind": "weight", "at": "2026-12-03T11:53:35Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-03T12:30:16Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-03T12:30:22Z", "grams": 26.0}
+{"kind": "serving", "at": "2026-12-03T12:30:25Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-03T12:31:07Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-03T12:31:15Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-03T12:31:22Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-03T12:31:29Z", "grams": 22.0}
+{"kind": "bout", "at": "2026-12-03T12:32:24Z", "grams": 40, "status": 1}
+{"kind": "bout", "at": "2026-12-03T12:32:25Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-03T12:32:44Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-03T12:34:09Z", "grams": 63, "status": 1}
+{"kind": "bout", "at": "2026-12-03T12:34:10Z", "grams": 23, "status": 0}
+{"kind": "weight", "at": "2026-12-03T20:11:16Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-03T20:11:28Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-12-03T20:11:30Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-03T20:11:53Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-03T20:13:27Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-03T20:14:43Z", "grams": 98, "status": 1}
+{"kind": "bout", "at": "2026-12-03T20:14:44Z", "grams": 35, "status": 0}
+{"kind": "weight", "at": "2026-12-03T21:30:15Z", "grams": 9.0}
+{"kind": "serving", "at": "2026-12-03T21:30:18Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-12-03T21:30:49Z", "grams": 6.0}
+{"kind": "weight", "at": "2026-12-03T21:31:13Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-03T21:32:19Z", "grams": 108, "status": 1}
+{"kind": "bout", "at": "2026-12-03T21:32:20Z", "grams": 10, "status": 0}
+{"kind": "weight", "at": "2026-12-04T07:30:15Z", "grams": 18.0}
+{"kind": "serving", "at": "2026-12-04T07:30:30Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-04T07:30:30Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-12-04T09:15:06Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-12-04T09:15:16Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-04T09:15:28Z", "grams": 32.0}
+{"kind": "bout", "at": "2026-12-04T09:16:31Z", "grams": 4, "status": 1}
+{"kind": "bout", "at": "2026-12-04T09:16:32Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-04T09:17:19Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-04T09:18:30Z", "grams": 36, "status": 1}
+{"kind": "bout", "at": "2026-12-04T09:18:31Z", "grams": 32, "status": 0}
+{"kind": "weight", "at": "2026-12-04T12:30:16Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-12-04T12:30:22Z", "grams": 24.0}
+{"kind": "serving", "at": "2026-12-04T12:30:24Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-04T13:12:00Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-04T13:12:09Z", "grams": 21.0}
+{"kind": "bout", "at": "2026-12-04T13:13:12Z", "grams": 40, "status": 1}
+{"kind": "bout", "at": "2026-12-04T13:13:13Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-04T13:13:15Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-04T13:14:19Z", "grams": 61, "status": 1}
+{"kind": "bout", "at": "2026-12-04T13:14:20Z", "grams": 21, "status": 0}
+{"kind": "weight", "at": "2026-12-04T14:45:01Z", "grams": null}
+{"kind": "weight", "at": "2026-12-04T14:45:06Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-04T19:30:30Z", "grams": 7.0}
+{"kind": "serving", "at": "2026-12-04T19:30:32Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-04T19:30:55Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-04T19:31:00Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-04T19:31:06Z", "grams": 34.0}
+{"kind": "serving", "at": "2026-12-04T19:31:08Z", "grams": 30, "feeding_type": 0}
+{"kind": "weight", "at": "2026-12-04T19:31:23Z", "grams": 44.0}
+{"kind": "serving", "at": "2026-12-04T19:31:26Z", "grams": 10, "feeding_type": 0}
+{"kind": "weight", "at": "2026-12-04T19:32:08Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-04T19:33:12Z", "grams": 106, "status": 1}
+{"kind": "bout", "at": "2026-12-04T19:33:13Z", "grams": 45, "status": 0}
+{"kind": "weight", "at": "2026-12-05T07:30:10Z", "grams": 15.0}
+{"kind": "weight", "at": "2026-12-05T07:30:16Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-05T07:30:27Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-05T07:30:40Z", "grams": 42.0}
+{"kind": "serving", "at": "2026-12-05T07:30:41Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-05T08:56:45Z", "grams": 37.0}
+{"kind": "bout", "at": "2026-12-05T08:57:49Z", "grams": 5, "status": 1}
+{"kind": "bout", "at": "2026-12-05T08:57:50Z", "grams": 5, "status": 0}
+{"kind": "weight", "at": "2026-12-05T09:00:20Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-05T09:00:27Z", "grams": 35.0}
+{"kind": "weight", "at": "2026-12-05T09:02:02Z", "grams": 3.0}
+{"kind": "weight", "at": "2026-12-05T09:02:15Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-05T09:03:21Z", "grams": 43, "status": 1}
+{"kind": "bout", "at": "2026-12-05T09:03:22Z", "grams": 38, "status": 0}
+{"kind": "weight", "at": "2026-12-05T12:30:15Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-12-05T12:30:21Z", "grams": 24.0}
+{"kind": "serving", "at": "2026-12-05T12:30:24Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-05T13:15:27Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-05T13:20:25Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-05T13:20:36Z", "grams": 27.0}
+{"kind": "weight", "at": "2026-12-05T13:20:57Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-05T13:21:03Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-05T13:21:11Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-12-05T13:21:37Z", "grams": 27.0}
+{"kind": "weight", "at": "2026-12-05T13:22:31Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-05T13:23:37Z", "grams": 68, "status": 1}
+{"kind": "bout", "at": "2026-12-05T13:23:39Z", "grams": 25, "status": 0}
+{"kind": "weight", "at": "2026-12-05T20:11:27Z", "grams": 35.0}
+{"kind": "serving", "at": "2026-12-05T20:11:29Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-05T22:49:40Z", "grams": 42.0}
+{"kind": "serving", "at": "2026-12-05T22:49:42Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-05T23:23:10Z", "grams": 40.0}
+{"kind": "weight", "at": "2026-12-05T23:23:25Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-05T23:23:58Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-05T23:25:09Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-05T23:26:13Z", "grams": 111, "status": 1}
+{"kind": "bout", "at": "2026-12-05T23:26:14Z", "grams": 43, "status": 0}
+{"kind": "weight", "at": "2026-12-06T07:30:15Z", "grams": 13.0}
+{"kind": "weight", "at": "2026-12-06T07:30:27Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-12-06T07:30:38Z", "grams": 37.0}
+{"kind": "serving", "at": "2026-12-06T07:30:41Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-06T07:32:46Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-06T07:33:08Z", "grams": 29.0}
+{"kind": "weight", "at": "2026-12-06T07:33:16Z", "grams": 27.0}
+{"kind": "bout", "at": "2026-12-06T07:34:20Z", "grams": 11, "status": 1}
+{"kind": "bout", "at": "2026-12-06T07:34:21Z", "grams": 11, "status": 0}
+{"kind": "weight", "at": "2026-12-06T07:34:28Z", "grams": 2.0}
+{"kind": "weight", "at": "2026-12-06T07:34:49Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-06T07:35:53Z", "grams": 38, "status": 1}
+{"kind": "bout", "at": "2026-12-06T07:35:54Z", "grams": 27, "status": 0}
+{"kind": "weight", "at": "2026-12-06T12:30:15Z", "grams": 15.0}
+{"kind": "weight", "at": "2026-12-06T12:30:22Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-12-06T12:30:33Z", "grams": 31.0}
+{"kind": "serving", "at": "2026-12-06T12:30:36Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-06T12:33:55Z", "grams": 30.0}
+{"kind": "weight", "at": "2026-12-06T12:34:15Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-06T12:34:46Z", "grams": 19.0}
+{"kind": "weight", "at": "2026-12-06T12:35:59Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-06T12:37:04Z", "grams": 70, "status": 1}
+{"kind": "bout", "at": "2026-12-06T12:37:05Z", "grams": 32, "status": 0}
+{"kind": "weight", "at": "2026-12-06T20:11:15Z", "grams": 27.0}
+{"kind": "weight", "at": "2026-12-06T20:11:20Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-12-06T20:11:26Z", "grams": 36.0}
+{"kind": "serving", "at": "2026-12-06T20:11:29Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-06T20:49:56Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-06T20:51:20Z", "grams": 32.0}
+{"kind": "bout", "at": "2026-12-06T20:52:24Z", "grams": 74, "status": 1}
+{"kind": "bout", "at": "2026-12-06T20:52:25Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-06T20:55:13Z", "grams": 30.0}
+{"kind": "weight", "at": "2026-12-06T20:56:33Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-06T20:56:43Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-06T20:57:47Z", "grams": 106, "status": 1}
+{"kind": "bout", "at": "2026-12-06T20:57:48Z", "grams": 32, "status": 0}
+{"kind": "weight", "at": "2026-12-07T07:30:15Z", "grams": 23.0}
+{"kind": "weight", "at": "2026-12-07T07:30:20Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-07T07:30:37Z", "grams": 40.0}
+{"kind": "serving", "at": "2026-12-07T07:30:40Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-07T09:07:47Z", "grams": 25.0}
+{"kind": "bout", "at": "2026-12-07T09:08:51Z", "grams": 15, "status": 1}
+{"kind": "weight", "at": "2026-12-07T09:08:51Z", "grams": 24.0}
+{"kind": "bout", "at": "2026-12-07T09:08:52Z", "grams": 15, "status": 0}
+{"kind": "weight", "at": "2026-12-07T09:09:19Z", "grams": 39.0}
+{"kind": "weight", "at": "2026-12-07T09:10:20Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-12-07T09:11:11Z", "grams": 39.0}
+{"kind": "weight", "at": "2026-12-07T09:11:23Z", "grams": 36.0}
+{"kind": "weight", "at": "2026-12-07T09:12:04Z", "grams": 24.0}
+{"kind": "weight", "at": "2026-12-07T09:13:07Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-07T09:14:11Z", "grams": 41, "status": 1}
+{"kind": "bout", "at": "2026-12-07T09:14:13Z", "grams": 26, "status": 0}
+{"kind": "weight", "at": "2026-12-07T09:49:15Z", "grams": null}
+{"kind": "weight", "at": "2026-12-07T09:50:06Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-07T10:35:41Z", "grams": null}
+{"kind": "weight", "at": "2026-12-07T10:35:45Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-07T12:30:21Z", "grams": 24.0}
+{"kind": "serving", "at": "2026-12-07T12:30:23Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-07T13:13:16Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-07T13:17:20Z", "grams": null}
+{"kind": "weight", "at": "2026-12-07T13:17:32Z", "grams": 25.0}
+{"kind": "weight", "at": "2026-12-07T13:54:28Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-07T13:55:35Z", "grams": 65, "status": 1}
+{"kind": "bout", "at": "2026-12-07T13:55:36Z", "grams": 24, "status": 0}
+{"kind": "weight", "at": "2026-12-07T20:11:10Z", "grams": 12.0}
+{"kind": "weight", "at": "2026-12-07T20:11:26Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-07T20:11:37Z", "grams": 40.0}
+{"kind": "serving", "at": "2026-12-07T20:11:39Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-07T21:13:11Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-12-07T21:14:03Z", "grams": 33.0}
+{"kind": "bout", "at": "2026-12-07T21:15:07Z", "grams": 72, "status": 1}
+{"kind": "bout", "at": "2026-12-07T21:15:08Z", "grams": 7, "status": 0}
+{"kind": "weight", "at": "2026-12-07T21:15:40Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-07T21:15:49Z", "grams": 29.0}
+{"kind": "weight", "at": "2026-12-07T21:16:36Z", "grams": 8.0}
+{"kind": "bout", "at": "2026-12-07T21:16:53Z", "grams": 76, "status": 1}
+{"kind": "bout", "at": "2026-12-07T21:16:54Z", "grams": 4, "status": 0}
+{"kind": "weight", "at": "2026-12-07T21:17:15Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-07T21:18:19Z", "grams": 105, "status": 1}
+{"kind": "bout", "at": "2026-12-07T21:18:20Z", "grams": 29, "status": 0}
+{"kind": "weight", "at": "2026-12-07T23:08:05Z", "grams": 9.0}
+{"kind": "serving", "at": "2026-12-07T23:08:08Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-08T02:24:30Z", "grams": 8.0}
+{"kind": "weight", "at": "2026-12-08T02:24:40Z", "grams": 9.0}
+{"kind": "weight", "at": "2026-12-08T02:32:27Z", "grams": 8.0}
+{"kind": "weight", "at": "2026-12-08T07:30:25Z", "grams": 42.0}
+{"kind": "serving", "at": "2026-12-08T07:30:28Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-08T08:04:08Z", "grams": null}
+{"kind": "weight", "at": "2026-12-08T08:04:12Z", "grams": 42.0}
+{"kind": "weight", "at": "2026-12-08T09:43:49Z", "grams": 43.0}
+{"kind": "weight", "at": "2026-12-08T09:54:53Z", "grams": 48.0}
+{"kind": "weight", "at": "2026-12-08T09:58:42Z", "grams": 42.0}
+{"kind": "weight", "at": "2026-12-08T09:59:05Z", "grams": 44.0}
+{"kind": "weight", "at": "2026-12-08T10:08:37Z", "grams": 43.0}
+{"kind": "weight", "at": "2026-12-08T10:08:49Z", "grams": 42.0}
+{"kind": "weight", "at": "2026-12-08T10:09:04Z", "grams": 41.0}
+{"kind": "weight", "at": "2026-12-08T10:09:15Z", "grams": 40.0}
+{"kind": "weight", "at": "2026-12-08T10:09:21Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-12-08T10:09:31Z", "grams": 35.0}
+{"kind": "bout", "at": "2026-12-08T10:10:34Z", "grams": 7, "status": 1}
+{"kind": "bout", "at": "2026-12-08T10:10:35Z", "grams": 7, "status": 0}
+{"kind": "weight", "at": "2026-12-08T10:48:09Z", "grams": 34.0}
+{"kind": "weight", "at": "2026-12-08T10:48:54Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-08T10:49:14Z", "grams": 28.0}
+{"kind": "weight", "at": "2026-12-08T10:49:21Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-08T10:50:01Z", "grams": 15.0}
+{"kind": "bout", "at": "2026-12-08T10:50:24Z", "grams": 27, "status": 1}
+{"kind": "bout", "at": "2026-12-08T10:50:25Z", "grams": 20, "status": 0}
+{"kind": "weight", "at": "2026-12-08T10:50:59Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-08T10:52:12Z", "grams": 43, "status": 1}
+{"kind": "bout", "at": "2026-12-08T10:52:13Z", "grams": 16, "status": 0}
+{"kind": "weight", "at": "2026-12-08T12:30:15Z", "grams": 25.0}
+{"kind": "serving", "at": "2026-12-08T12:30:23Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-08T15:56:52Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-08T15:57:56Z", "grams": 69, "status": 1}
+{"kind": "bout", "at": "2026-12-08T15:57:57Z", "grams": 26, "status": 0}
+{"kind": "weight", "at": "2026-12-08T20:11:10Z", "grams": 17.0}
+{"kind": "weight", "at": "2026-12-08T20:11:23Z", "grams": 26.0}
+{"kind": "weight", "at": "2026-12-08T20:11:39Z", "grams": 35.0}
+{"kind": "serving", "at": "2026-12-08T20:11:42Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-08T21:37:02Z", "grams": 33.0}
+{"kind": "weight", "at": "2026-12-08T21:38:53Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-08T21:39:57Z", "grams": 105, "status": 1}
+{"kind": "bout", "at": "2026-12-08T21:39:58Z", "grams": 36, "status": 0}
+{"kind": "weight", "at": "2026-12-09T07:30:24Z", "grams": 36.0}
+{"kind": "serving", "at": "2026-12-09T07:30:28Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-09T07:39:30Z", "grams": 44.0}
+{"kind": "weight", "at": "2026-12-09T07:43:49Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-09T07:43:57Z", "grams": 8.0}
+{"kind": "serving", "at": "2026-12-09T07:44:00Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-09T07:44:11Z", "grams": 16.0}
+{"kind": "serving", "at": "2026-12-09T07:44:13Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-09T07:44:24Z", "grams": 26.0}
+{"kind": "serving", "at": "2026-12-09T07:44:26Z", "grams": 10, "feeding_type": 1}
+{"kind": "weight", "at": "2026-12-09T07:44:37Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-09T07:44:47Z", "grams": 44.0}
+{"kind": "bout", "at": "2026-12-09T07:45:01Z", "grams": 37, "status": 1}
+{"kind": "bout", "at": "2026-12-09T07:45:02Z", "grams": 37, "status": 0}
+{"kind": "weight", "at": "2026-12-09T07:49:39Z", "grams": 43.0}
+{"kind": "weight", "at": "2026-12-09T07:49:53Z", "grams": 41.0}
+{"kind": "weight", "at": "2026-12-09T07:50:45Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-12-09T07:51:52Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-09T07:52:56Z", "grams": 83, "status": 1}
+{"kind": "bout", "at": "2026-12-09T07:52:57Z", "grams": 46, "status": 0}
+{"kind": "weight", "at": "2026-12-09T12:23:11Z", "grams": null}
+{"kind": "weight", "at": "2026-12-09T12:25:10Z", "grams": 0.0}
+{"kind": "weight", "at": "2026-12-09T20:11:17Z", "grams": 21.0}
+{"kind": "weight", "at": "2026-12-09T20:11:27Z", "grams": 35.0}
+{"kind": "serving", "at": "2026-12-09T20:11:29Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-09T20:12:32Z", "grams": 58.0}
+{"kind": "weight", "at": "2026-12-09T20:12:43Z", "grams": 14.0}
+{"kind": "weight", "at": "2026-12-09T20:12:54Z", "grams": 15.0}
+{"kind": "weight", "at": "2026-12-09T20:13:33Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-09T20:14:37Z", "grams": 118, "status": 1}
+{"kind": "bout", "at": "2026-12-09T20:14:38Z", "grams": 35, "status": 0}
+{"kind": "weight", "at": "2026-12-10T07:30:16Z", "grams": 22.0}
+{"kind": "weight", "at": "2026-12-10T07:30:21Z", "grams": 30.0}
+{"kind": "weight", "at": "2026-12-10T07:30:29Z", "grams": 31.0}
+{"kind": "weight", "at": "2026-12-10T07:30:38Z", "grams": 40.0}
+{"kind": "serving", "at": "2026-12-10T07:30:40Z", "grams": 40, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-10T08:02:50Z", "grams": 39.0}
+{"kind": "weight", "at": "2026-12-10T08:03:03Z", "grams": 38.0}
+{"kind": "weight", "at": "2026-12-10T08:03:21Z", "grams": 55.0}
+{"kind": "weight", "at": "2026-12-10T08:04:49Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-10T08:06:04Z", "grams": 41, "status": 1}
+{"kind": "bout", "at": "2026-12-10T08:06:05Z", "grams": 41, "status": 0}
+{"kind": "weight", "at": "2026-12-10T12:30:26Z", "grams": 10.0}
+{"kind": "weight", "at": "2026-12-10T12:30:42Z", "grams": 18.0}
+{"kind": "weight", "at": "2026-12-10T12:31:05Z", "grams": 28.0}
+{"kind": "serving", "at": "2026-12-10T12:31:08Z", "grams": 30, "feeding_type": 2}
+{"kind": "weight", "at": "2026-12-10T12:31:23Z", "grams": 29.0}
+{"kind": "weight", "at": "2026-12-10T12:32:37Z", "grams": 4.0}
+{"kind": "weight", "at": "2026-12-10T12:33:15Z", "grams": 0.0}
+{"kind": "bout", "at": "2026-12-10T12:34:19Z", "grams": 70, "status": 1}
+{"kind": "bout", "at": "2026-12-10T12:34:20Z", "grams": 29, "status": 0}
