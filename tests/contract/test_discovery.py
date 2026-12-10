@@ -48,6 +48,10 @@ IDS = {
     "sensor.ellie_poop_interval_hours",
     "sensor.ellie_poop_per_day",
     "sensor.ellie_coprophagy_30d",
+    "sensor.ellie_health_pending",
+    "sensor.ellie_health_today",
+    "sensor.ellie_health_summary",
+    "sensor.ellie_health_report",
     "sensor.ellie_poop_returns",
     "sensor.ellie_treat_sessions",
 }
@@ -299,6 +303,8 @@ def test_select_and_number_ranges() -> None:
 @pytest.mark.parametrize("state", [FULL, NULLED], ids=["full", "nulls"])
 def test_templates_render(state: dict) -> None:
     for p in BY_ID.values():
+        if p.get("state_topic", "ellie/state") != "ellie/state":
+            continue  # health sensors have their own payload, tested below
         if "value_template" in p:
             _render(p["value_template"], state)
         if "json_attributes_template" in p:
@@ -376,3 +382,18 @@ def test_poop_habit_entities_render() -> None:
         _render(BY_ID["sensor.ellie_poop_hours_since"]["json_attributes_template"], FULL)
     )
     assert last == {"last_at": "2026-11-05T06:13:00Z"}
+
+
+def test_health_sensors_read_their_own_topics() -> None:
+    """Spec 019: payload {"state": ..., "attrs": {...}} on ellie/health/<name>."""
+    for obj, topic in (
+        ("health_pending", "ellie/health/pending"),
+        ("health_today", "ellie/health/today"),
+        ("health_summary", "ellie/health/summary"),
+        ("health_report", "ellie/health/report"),
+    ):
+        p = BY_ID[f"sensor.ellie_{obj}"]
+        assert p["state_topic"] == topic and p["json_attributes_topic"] == topic
+        state = {"state": 3, "attrs": {"items": [1, 2]}}
+        assert _render(p["value_template"], state) == "3"
+        assert json.loads(_render(p["json_attributes_template"], state)) == {"items": [1, 2]}

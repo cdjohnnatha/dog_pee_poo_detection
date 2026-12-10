@@ -63,6 +63,14 @@ IMAGE_TOPICS = {
     "pad_photo": "ellie/image/pad",
     "poop_photo": "ellie/image/poop",
 }
+# vet health log (spec 019): own retained state topics, payload {"state": ..., "attrs": {...}}
+HEALTH_TOPICS = {
+    "health_pending": "ellie/health/pending",
+    "health_today": "ellie/health/today",
+    "health_summary": "ellie/health/summary",
+    "health_report": "ellie/health/report",
+}
+HEALTH_QUESTION_TOPIC = "ellie/health/question"  # event, not retained, not a sensor
 DEVICE: dict[str, Any] = {
     "identifiers": ["ellie_v3"],
     "name": "Ellie",
@@ -311,6 +319,28 @@ def _specs(analysers: Sequence[str]) -> list[tuple[str, str, dict[str, Any]]]:
                 ),
             },
         ),
+        *[
+            (
+                "sensor",
+                obj,
+                {
+                    "name": name,
+                    "icon": icon,
+                    "state_topic": HEALTH_TOPICS[obj],
+                    "value_template": _val("state"),
+                    "json_attributes_topic": HEALTH_TOPICS[obj],
+                    "json_attributes_template": "{{ value_json.attrs | tojson }}",
+                    **({"state_class": "measurement"} if obj != "health_report" else {}),
+                    **({"device_class": "timestamp"} if obj == "health_report" else {}),
+                },
+            )
+            for obj, name, icon in (
+                ("health_pending", "Saúde: perguntas pendentes", "mdi:comment-question-outline"),
+                ("health_today", "Saúde: hoje", "mdi:heart-pulse"),
+                ("health_summary", "Saúde: resumo do período", "mdi:clipboard-text-clock-outline"),
+                ("health_report", "Saúde: último PDF", "mdi:file-pdf-box"),
+            )
+        ],
         (
             "sensor",
             "coprophagy_30d",
