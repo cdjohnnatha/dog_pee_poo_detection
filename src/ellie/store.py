@@ -204,6 +204,50 @@ MIGRATIONS: list[str] = [
         CHECK (coprophagy IN ('suspected', 'eaten', 'not_eaten'));
     ALTER TABLE visits ADD COLUMN coprophagy_of TEXT;
     """,
+    # 14: vet health log (spec 019, ADR-0001/0005): the owner's answers per poop, free observations,
+    # raw feeder events and the owner's "ate / removed" answers. Kept until the owner asks to delete
+    # (FR-021): nothing here is ever purged. `health_question_at`: when the push question was sent
+    # for a poop ('migration' = older than this feature, 'manual' = no push), so it goes out once.
+    """
+    CREATE TABLE poop_health (
+        visit_id TEXT PRIMARY KEY REFERENCES visits(id),
+        blood TEXT CHECK (blood IN ('yes', 'no', 'not_seen')),
+        prolapse TEXT CHECK (prolapse IN ('yes', 'no', 'not_seen')),
+        bum_blood TEXT CHECK (bum_blood IN ('yes', 'no', 'not_seen')),
+        consistency TEXT
+            CHECK (consistency IN ('hard', 'normal', 'soft', 'diarrhoea', 'not_seen')),
+        note TEXT CHECK (note IS NULL OR length(note) <= 200),
+        answered_via TEXT NOT NULL CHECK (answered_via IN ('push', 'tab')),
+        answered_at TEXT NOT NULL,
+        changed_at TEXT NOT NULL
+    );
+    CREATE TABLE health_observation (
+        id TEXT PRIMARY KEY,
+        at TEXT NOT NULL,
+        prolapse INTEGER NOT NULL DEFAULT 0 CHECK (prolapse IN (0, 1)),
+        bum_blood INTEGER NOT NULL DEFAULT 0 CHECK (bum_blood IN (0, 1)),
+        note TEXT CHECK (note IS NULL OR length(note) <= 200),
+        created_at TEXT NOT NULL,
+        changed_at TEXT NOT NULL,
+        deleted_at TEXT
+    );
+    CREATE INDEX idx_health_observation_at ON health_observation(at);
+    CREATE TABLE feeder_event (
+        kind TEXT NOT NULL CHECK (kind IN ('serving', 'bout', 'weight')),
+        at TEXT NOT NULL,
+        grams REAL,
+        source TEXT CHECK (source IN ('routine', 'ha', 'app')),
+        day_total REAL,
+        PRIMARY KEY (kind, at)
+    );
+    CREATE TABLE bout_label (
+        bout_at TEXT PRIMARY KEY,
+        answer TEXT NOT NULL CHECK (answer IN ('ate', 'removed')),
+        answered_at TEXT NOT NULL
+    );
+    ALTER TABLE visits ADD COLUMN health_question_at TEXT;
+    UPDATE visits SET health_question_at = 'migration' WHERE final_poop = 'poop';
+    """,
 ]
 
 # a visit is in the review list for a pee it could not decide, a poop it was unsure about, or a
@@ -242,6 +286,7 @@ _VISIT_COLUMNS = (
     "floor_cleared_by",
     "coprophagy",
     "coprophagy_of",
+    "health_question_at",
 )
 _PRESENCE_COLUMNS = (
     "id",
@@ -673,3 +718,134 @@ class Store:
                 " ON CONFLICT(key) DO UPDATE SET value = excluded.value",
                 (key, json.dumps(value)),
             )
+
+    # --- vet health log (spec 019) ---------------------------------------------------------
+
+    def insert_feeder_event(self, row: dict) -> bool:
+        """Insert a feeder event; a repeated (kind, at) is ignored (FR-013). True when added."""
+        with self._db:
+            cur = self._db.execute(
+                "INSERT OR IGNORE INTO feeder_event (kind, at, grams, source, day_total)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (row["kind"], row["at"], row.get("grams"), row.get("source"), row.get("day_total")),
+            )
+        return cur.rowcount == 1
+
+    def feeder_events(self, start_iso: str, end_iso: str) -> list[dict]:
+        """Feeder events with start <= at < end, oldest first."""
+        rows = self._db.execute(
+            "SELECT * FROM feeder_event WHERE at >= ? AND at < ? ORDER BY at, kind",
+            (start_iso, end_iso),
+        )
+        return [dict(r) for r in rows]
+
+    def upsert_poop_health(self, visit_id: str, fields: dict, via: str, now_iso: str) -> None:
+        """Set the owner's answers for a poop. The first `answered_at` is kept (FR-007)."""
+        allowed = ("blood", "prolapse", "bum_blood", "consistency", "note")
+        values = {k: fields[k] for k in allowed if k in fields}
+        if isinstance(values.get("note"), str):
+            values["note"] = values["note"][:200]
+        with self._db:
+            if self._db.execute(
+                "SELECT 1 FROM poop_health WHERE visit_id = ?", (visit_id,)
+            ).fetchone():
+                if values:
+                    sets = ", ".join(f"{k} = ?" for k in values)
+                    self._db.execute(
+                        f"UPDATE poop_health SET {sets}, changed_at = ? WHERE visit_id = ?",
+                        [*values.values(), now_iso, visit_id],
+                    )
+                else:
+                    self._db.execute(
+                        "UPDATE poop_health SET changed_at = ? WHERE visit_id = ?",
+                        (now_iso, visit_id),
+                    )
+            else:
+                names = ["visit_id", *values, "answered_via", "answered_at", "changed_at"]
+                self._db.execute(
+                    f"INSERT INTO poop_health ({', '.join(names)})"
+                    f" VALUES ({', '.join('?' for _ in names)})",
+                    [visit_id, *values.values(), via, now_iso, now_iso],
+                )
+
+    def poop_health_for(self, visit_ids: list[str]) -> dict[str, dict]:
+        if not visit_ids:
+            return {}
+        marks = ", ".join("?" for _ in visit_ids)
+        rows = self._db.execute(f"SELECT * FROM poop_health WHERE visit_id IN ({marks})", visit_ids)
+        return {r["visit_id"]: dict(r) for r in rows}
+
+    def health_poops(self, start_iso: str, end_iso: str | None = None) -> list[dict]:
+        """Counted poops (final_poop = 'poop') from `start_iso`, oldest first."""
+        rows = self._db.execute(
+            "SELECT * FROM visits WHERE final_poop = 'poop' AND started_at >= ?"
+            " AND (? IS NULL OR started_at < ?) ORDER BY started_at",
+            (start_iso, end_iso, end_iso),
+        )
+        return [_visit_from_row(r) for r in rows]
+
+    def mark_health_question(self, visit_id: str, value: str) -> None:
+        with self._db:
+            self._db.execute(
+                "UPDATE visits SET health_question_at = ? WHERE id = ?", (value, visit_id)
+            )
+
+    def upsert_observation(self, row: dict, now_iso: str) -> None:
+        """Create an observation or edit one (keeps `created_at`, clears a soft delete)."""
+        note = row.get("note")
+        note = note[:200] if isinstance(note, str) else None
+        with self._db:
+            self._db.execute(
+                "INSERT INTO health_observation"
+                " (id, at, prolapse, bum_blood, note, created_at, changed_at)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?)"
+                " ON CONFLICT(id) DO UPDATE SET at = excluded.at, prolapse = excluded.prolapse,"
+                " bum_blood = excluded.bum_blood, note = excluded.note,"
+                " changed_at = excluded.changed_at, deleted_at = NULL",
+                (
+                    row["id"],
+                    row["at"],
+                    int(bool(row.get("prolapse"))),
+                    int(bool(row.get("bum_blood"))),
+                    note,
+                    now_iso,
+                    now_iso,
+                ),
+            )
+
+    def get_observation(self, obs_id: str) -> dict | None:
+        row = self._db.execute(
+            "SELECT * FROM health_observation WHERE id = ?", (obs_id,)
+        ).fetchone()
+        return None if row is None else dict(row)
+
+    def soft_delete_observation(self, obs_id: str, now_iso: str) -> bool:
+        with self._db:
+            cur = self._db.execute(
+                "UPDATE health_observation SET deleted_at = ?, changed_at = ?"
+                " WHERE id = ? AND deleted_at IS NULL",
+                (now_iso, now_iso, obs_id),
+            )
+        return cur.rowcount == 1
+
+    def observations(
+        self, start_iso: str, end_iso: str, include_deleted: bool = False
+    ) -> list[dict]:
+        where = "" if include_deleted else " AND deleted_at IS NULL"
+        rows = self._db.execute(
+            f"SELECT * FROM health_observation WHERE at >= ? AND at < ?{where} ORDER BY at",
+            (start_iso, end_iso),
+        )
+        return [dict(r) for r in rows]
+
+    def upsert_bout_label(self, bout_at: str, answer: str, now_iso: str) -> None:
+        with self._db:
+            self._db.execute(
+                "INSERT INTO bout_label (bout_at, answer, answered_at) VALUES (?, ?, ?)"
+                " ON CONFLICT(bout_at) DO UPDATE SET answer = excluded.answer,"
+                " answered_at = excluded.answered_at",
+                (bout_at, answer, now_iso),
+            )
+
+    def bout_labels(self) -> dict[str, dict]:
+        return {r["bout_at"]: dict(r) for r in self._db.execute("SELECT * FROM bout_label")}

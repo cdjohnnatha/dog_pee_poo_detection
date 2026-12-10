@@ -57,3 +57,17 @@ docs/adr/        architecture decision records (MADR 4)
 docs/contracts/  MQTT topics, Home Assistant entities, JSON schemas
 training/        Phase 2 only (Mac training), not used yet
 ```
+
+## Saúde (spec 019, vet health log)
+
+Version 3.12.0 adds the owner's health record (kept until the owner deletes it, never purged):
+
+- Per counted poop since 2026-12-10: blood in the poop, prolapse, blood on the bum (`yes`/`no`/`not_seen`),
+  consistency (`hard`/`normal`/`soft`/`diarrhoea`/`not_seen`) and a note (table `poop_health`).
+- Free observations of prolapse / blood on the bum at any time (`health_observation`).
+- One question per newly counted poop on `ellie/health/question` (not retained, never for manual poops or
+  poops older than the record); Home Assistant turns it into a push.
+- Commands (HA publishes): `ellie/cmd/health_ok`, `health_answer`, `health_poop`, `health_observation`.
+- Sensors (retained, `{"state", "attrs"}`): `ellie/health/pending`, `ellie/health/today`.
+
+Contracts: `specs/019-ellie-vet-health-log/contracts/mqtt.md` in the Home Assistant config repo.

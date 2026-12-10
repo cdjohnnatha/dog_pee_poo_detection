@@ -16,7 +16,7 @@ from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from ellie import burst, discovery, review_images
+from ellie import burst, discovery, health, review_images
 from ellie.analysers.base import Analyser, AnalyserError
 from ellie.census import FOUND_PEE_REASON, found_pee_times, is_found_pee, missing_pees
 from ellie.counting import LOCAL_TZ, Counting, local_date
@@ -219,6 +219,10 @@ class Service(PadsMixin):
             "return_mark": self._cmd_return_mark,
             "treat_session": self._cmd_treat_session,
             "home": self._cmd_home,
+            "health_ok": self._cmd_health_ok,
+            "health_answer": self._cmd_health_answer,
+            "health_poop": self._cmd_health_poop,
+            "health_observation": self._cmd_health_observation,
         }
         self._tasks: set[asyncio.Task] = set()
         self._alerts_sent: dict[str, datetime] = {}
@@ -226,6 +230,7 @@ class Service(PadsMixin):
         self._inflight: set[str] = set()  # visit/presence ids with an analysis running
         self._image_keys: dict[str, str] = {}
         self._poop_asked: set[str] = set()  # visits whose poop question was already sent
+        self._health_sent: dict[str, str] = {}  # last payload per ellie/health/* topic (spec 019)
         self._presence_retakes: dict[str, int] = {}  # occluded presences: retakes done so far
         self._pad_full_sent: set[str] = set()  # visits whose "pad full" notice went out
         self._presence_chain: tuple[bytes, datetime] | None = None  # before + end of last presence
@@ -522,20 +527,22 @@ class Service(PadsMixin):
         self.store.insert_label(visit_id, "pee", "manual_add", self._by(data), None)
         await self._visit_decided(visit_id, None)
 
-    async def _cmd_manual_poop(self, data: dict) -> None:
+    async def _cmd_manual_poop(self, data: dict) -> str | None:
         """`ellie/cmd/manual_poop`: a poop the system missed (ADR-0014 amendment).
 
         Counted for its day but never "present": the owner saw it and handles it, so it is
         recorded as already cleared. It says nothing about the pee of that visit.
+        Returns the id of the new poop, or of the poop already counted at that time (spec 019
+        attaches the health answers to it); None when the entry was refused.
         """
         at = self._manual_time("manual_poop", data)
         if at is None:
-            return
+            return None
         same = self._counted_near(at, "poop")
         if same is not None:
             log.warning("manual_poop at %s: the poop of %s is already counted, not added",
                         iso(at), same["id"])  # fmt: skip
-            return
+            return same["id"]
         walk = data.get("where") == "walk"  # seen on a walk: counted, but nothing at the tray
         where = data.get("where") if data.get("where") in ("on_pad", "beside_tray") else "none"
         visit_id = self._manual_visit_id(at)
@@ -562,6 +569,112 @@ class Service(PadsMixin):
         )
         self.store.insert_label(visit_id, "poop", "manual_add", self._by(data), None, kind="poop")
         await self._visit_decided(visit_id, None)
+        return visit_id
+
+    # --- vet health log (spec 019, contracts/mqtt.md) ---
+
+    async def _cmd_health_ok(self, data: dict) -> None:
+        """`ellie/cmd/health_ok`: "Tudo normal" on the push (FR-004)."""
+        visit_id = data.get("visit_id")
+        if isinstance(visit_id, str) and health.apply_ok(self.store, visit_id, iso(self._clock())):
+            await self.publish_health()
+        else:
+            log.warning("health_ok: %r is not a counted poop", visit_id)
+
+    async def _cmd_health_answer(self, data: dict) -> None:
+        """`ellie/cmd/health_answer`: the owner answers the questions of one poop in the tab."""
+        visit_id = data.get("visit_id")
+        if isinstance(visit_id, str) and health.apply_answer(
+            self.store, visit_id, data, "tab", iso(self._clock())
+        ):
+            await self.publish_health()
+        else:
+            log.warning("health_answer: %r is not a counted poop", visit_id)
+
+    async def _cmd_health_poop(self, data: dict) -> None:
+        """`ellie/cmd/health_poop`: a poop the owner adds in the tab, with its answers (FR-005).
+
+        Counted like `manual_poop` (one record, the 30-minute rule). When a poop is already
+        counted at that time the answers go to that one. Never asks by push.
+        """
+        visit_id = await self._cmd_manual_poop(data)
+        if visit_id is None:
+            return
+        health.apply_answer(self.store, visit_id, data, "tab", iso(self._clock()))
+        await self.publish_health()
+
+    async def _cmd_health_observation(self, data: dict) -> None:
+        """`ellie/cmd/health_observation`: prolapse / blood seen at any time (FR-009)."""
+        now = iso(self._clock())
+        obs_id = data.get("id")
+        if data.get("delete") is True:
+            if not (isinstance(obs_id, str) and self.store.soft_delete_observation(obs_id, now)):
+                log.warning("health_observation: nothing to delete for %r", obs_id)
+                return
+        else:
+            existing = self.store.get_observation(obs_id) if isinstance(obs_id, str) else None
+            at = self._manual_time("health_observation", data) if "at" in data else None
+            if at is None and existing is not None and "at" not in data:
+                at = datetime.fromisoformat(existing["at"])
+            if at is None and "at" not in data:
+                at = self._clock()
+            if at is None:
+                return
+            if existing is None:
+                obs_id = health.new_observation_id(
+                    at, lambda i: self.store.get_observation(i) is not None
+                )
+            row = health.observation_row(data, at, obs_id)
+            if row is None:
+                log.warning("health_observation: no prolapse, blood or note, not saved")
+                return
+            self.store.upsert_observation(row, now)
+        await self.publish_health()
+
+    async def _maybe_health_question(self, visit: dict) -> None:
+        """One push question per counted poop, when it first becomes one (FR-003, ADR-0004)."""
+        if visit["final_poop"] != "poop" or visit["health_question_at"] is not None:
+            return
+        if visit["source"] == "manual":
+            self.store.mark_health_question(visit["id"], "manual")  # the owner added it: no push
+        elif visit["started_at"] < health.HEALTH_START_ISO:
+            self.store.mark_health_question(visit["id"], "migration")  # older than the record
+        else:
+            self.store.mark_health_question(visit["id"], iso(self._clock()))
+            await self._publish(
+                discovery.HEALTH_QUESTION_TOPIC,
+                json.dumps(
+                    {
+                        "visit_id": visit["id"],
+                        "at": visit["started_at"],
+                        "where": health.poop_place(visit),
+                    }
+                ),
+                False,
+            )
+
+    async def publish_health(self) -> None:
+        """Publish the `ellie/health/*` sensors; a payload that did not change is not resent."""
+        now = self._clock()
+        poops = self.store.health_poops(health.HEALTH_START_ISO)
+        answers = self.store.poop_health_for([v["id"] for v in poops])
+        items = health.pending(poops, answers)
+        for item in items:
+            photo = self.evidence.visit_dir(item["visit_id"]) / "after.jpg"
+            item["photo"] = str(photo) if photo.exists() else None
+        payloads = {
+            "health_pending": {
+                "state": len(items),
+                "attrs": {"items": items},
+            },
+            "health_today": health.today_payload(self.store, now.astimezone(LOCAL_TZ).date()),
+        }
+        for name, payload in payloads.items():
+            text = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+            if self._health_sent.get(name) == text:
+                continue
+            self._health_sent[name] = text
+            await self._publish(discovery.HEALTH_TOPICS[name], text, True)
 
     async def _open_watch_visit(self, found: Candidate) -> None:
         """Open a visit for a confirmed change at the pad that Frigate did not report.
@@ -1627,7 +1740,9 @@ class Service(PadsMixin):
         if review_kind:
             await self._request_review(visit, review_kind)
         await self._ask_poop(visit)
-        await self.publish_state()
+        await self.publish_state()  # first: the poop photo entity is fresh when the push is sent
+        await self._maybe_health_question(self.store.get_visit(visit_id))
+        await self.publish_health()
 
     async def _request_review(self, visit: dict, kind: str) -> None:
         hhmm = (local_text(visit["started_at"]) or "")[11:16]
@@ -1675,6 +1790,7 @@ class Service(PadsMixin):
         )
         await self._publish(discovery.STATE_TOPIC, json.dumps(state, ensure_ascii=False), True)
         await self._publish_images(state)
+        await self.publish_health()
 
     async def _publish_images(self, state: dict) -> None:
         """Send a photo to its image entity only when it changed (a few hundred KB, retained)."""

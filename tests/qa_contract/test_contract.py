@@ -39,8 +39,8 @@ def ha_from_state(state, now=NOW):
     """Entity states HA would hold after MQTT discovery renders the real ellie/state."""
     states = {}
     for topic, p in discovery.discovery_messages("t", ["gemini:pee_v1"]):
-        if "value_template" not in p:
-            continue
+        if "value_template" not in p or p.get("state_topic") != discovery.STATE_TOPIC:
+            continue  # the health sensors (spec 019) read their own topics
         env = Ha({}, now).env
         raw = env.from_string(p["value_template"]).render(value_json=state).strip()
         attrs = {}
