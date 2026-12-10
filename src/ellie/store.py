@@ -248,6 +248,21 @@ MIGRATIONS: list[str] = [
     ALTER TABLE visits ADD COLUMN health_question_at TEXT;
     UPDATE visits SET health_question_at = 'migration' WHERE final_poop = 'poop';
     """,
+    # 15: one closing record per day of food (spec 019, nothing here is purged)
+    """
+    CREATE TABLE meal_day (
+        day TEXT PRIMARY KEY,
+        expected_g REAL NOT NULL,
+        served_g REAL NOT NULL,
+        eaten_g REAL NOT NULL,
+        removed_g REAL NOT NULL,
+        meals INTEGER NOT NULL,
+        meals_eaten INTEGER NOT NULL,
+        meals_not_eaten INTEGER NOT NULL,
+        meals_removed INTEGER NOT NULL,
+        recorded_at TEXT NOT NULL
+    );
+    """,
 ]
 
 # a visit is in the review list for a pee it could not decide, a poop it was unsure about, or a
@@ -738,6 +753,29 @@ class Store:
             (start_iso, end_iso),
         )
         return [dict(r) for r in rows]
+
+    def upsert_meal_day(self, day: str, totals: dict, now_iso: str) -> None:
+        """Record (or refresh) the closing numbers of a day of food."""
+        cols = (
+            "expected_g", "served_g", "eaten_g", "removed_g",
+            "meals", "meals_eaten", "meals_not_eaten", "meals_removed",
+        )  # fmt: skip
+        with self._db:
+            self._db.execute(
+                f"INSERT INTO meal_day (day, {', '.join(cols)}, recorded_at)"
+                f" VALUES (?, {', '.join('?' * len(cols))}, ?)"
+                " ON CONFLICT(day) DO UPDATE SET "
+                + ", ".join(f"{c} = excluded.{c}" for c in (*cols, "recorded_at")),
+                (day, *(totals[c] for c in cols), now_iso),
+            )
+
+    def meal_days(self, first: str | None = None, last: str | None = None) -> dict[str, dict]:
+        """Closing records by local day, `first` <= day <= `last` (both YYYY-MM-DD, optional)."""
+        rows = self._db.execute(
+            "SELECT * FROM meal_day WHERE day >= ? AND day <= ? ORDER BY day",
+            (first or "0000-00-00", last or "9999-99-99"),
+        )
+        return {r["day"]: dict(r) for r in rows}
 
     def upsert_poop_health(self, visit_id: str, fields: dict, via: str, now_iso: str) -> None:
         """Set the owner's answers for a poop. The first `answered_at` is kept (FR-007)."""

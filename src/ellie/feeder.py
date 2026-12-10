@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ellie.counting import LOCAL_TZ, day_bounds_utc
+from ellie.health import HEALTH_START_DAY
 
 SOURCES = {2: "routine", 1: "ha", 0: "app"}
 SLOT_TOLERANCE = timedelta(minutes=10)  # a serving this close to a slot is that slot
@@ -270,3 +271,73 @@ def day_totals(meals: list[dict]) -> dict:
         "meals_not_eaten": sum(1 for m in meals if m["status"] == "not_eaten"),
         "meals_removed": sum(1 for m in meals if m["status"] == "removed"),
     }
+
+
+def removal_items(meals: list[dict]) -> list[dict]:
+    """Open "did she eat it or did you take it?" questions, as `pending` items (kind removal)."""
+    return [
+        {
+            "kind": "removal",
+            "bout_at": m["question"],
+            "served_at": m["served_at"],
+            "slot": m["slot"],
+            "grams": m["removal"]["grams"],
+            "minutes_after_serving": m["removal"]["minutes_after_serving"],
+            "at": m["removal"]["at"],
+        }
+        for m in meals
+        if m["question"] and m["removal"]
+    ]
+
+
+def recent_days(store: Any, today: date, slots: list, now: datetime, count: int = 7) -> list[dict]:
+    """`count` days ending today, newest first: the meals, the day in numbers, its closing record."""
+    days = [today - timedelta(days=i) for i in range(count)]
+    closed = store.meal_days(days[-1].isoformat(), today.isoformat())
+    out = []
+    for day in days:
+        if day < HEALTH_START_DAY:
+            break
+        meals = day_meals(store, day, slots, now)
+        record = closed.get(day.isoformat())
+        out.append(
+            {
+                "day": day.isoformat(),
+                "totals": day_totals(meals),
+                "closed_at": record["recorded_at"] if record else None,
+                "meals": meals,
+            }
+        )
+    return out
+
+
+CLOSE_AT = (23, 30)  # local time of the daily "how much did she eat" record
+
+
+def close_days(store: Any, slots: list, now: datetime, only: date | None = None) -> list[date]:
+    """Record the closing numbers of every finished day that has none (and of today from 23:30).
+
+    `only` refreshes one already closed day (an answer changed its meals). Days without a single
+    feeder event are skipped. Returns the days written.
+    """
+    local = now.astimezone(LOCAL_TZ)
+    last = (
+        local.date() if (local.hour, local.minute) >= CLOSE_AT else local.date() - timedelta(days=1)
+    )
+    closed = store.meal_days(HEALTH_START_DAY.isoformat())
+    if only is not None:
+        days = [only] if only.isoformat() in closed else []
+    else:
+        days, day = [], HEALTH_START_DAY
+        while day <= last:
+            if day.isoformat() not in closed:
+                days.append(day)
+            day += timedelta(days=1)
+    written = []
+    for day in days:
+        meals = day_meals(store, day, slots, now)
+        if not meals:
+            continue
+        store.upsert_meal_day(day.isoformat(), day_totals(meals), _iso(now))
+        written.append(day)
+    return written
