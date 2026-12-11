@@ -253,7 +253,7 @@ MIGRATIONS: list[str] = [
     CREATE TABLE meal_day (
         day TEXT PRIMARY KEY,
         expected_g REAL NOT NULL,
-        served_g REAL NOT NULL,
+        served_g REAL NOT NULL,  -- what really fell (measured), not what the feeder reported
         eaten_g REAL NOT NULL,
         removed_g REAL NOT NULL,
         meals INTEGER NOT NULL,

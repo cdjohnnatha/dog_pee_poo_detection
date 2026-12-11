@@ -92,7 +92,7 @@ async def test_day_is_recorded_from_23_30_local(rig):
     rig.clock.set(datetime(2026, 12, 10, 23, 31, tzinfo=UTC))
     await rig.service.minute_tasks()
     day = rig.store.meal_days("2026-12-10")["2026-12-10"]
-    assert day["served_g"] == 40.0 and day["eaten_g"] == 41.0 and day["meals_eaten"] == 1
+    assert day["served_g"] == 41.0 and day["eaten_g"] == 41.0 and day["meals_eaten"] == 1
     # the whole schedule counts as expected: lunch and dinner never dropped in this test
     assert day["expected_g"] == 110.0 and day["meals"] == 1 and day["meals_not_eaten"] == 0
 

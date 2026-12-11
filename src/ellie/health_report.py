@@ -262,7 +262,7 @@ def build_pdf(
                 "-" if m["minutes_to_eat"] is None else f"foi comer após {m['minutes_to_eat']} min"
             )
             text = (
-                f"Refeição {when}: esperado {_grams(m['expected_g'])}, caiu {_grams(m['served_g'])}, "
+                f"Refeição {when}: esperado {_grams(m['expected_g'])}, caiu {_grams(m['dropped_g'])}, "
                 f"{eat}, comeu {_grams(m['eaten_g'])} [{STATUS_PT[m['status']]}]"
             )
             remark = meal_remark(m)
@@ -326,7 +326,7 @@ def export_csv(store: Any, slots: list, now: datetime, folder: Path) -> None:
     )
     meals = [
         [
-            d["day"], m["slot"] or "", _clock(m["served_at"]), m["expected_g"] or "", m["served_g"],
+            d["day"], m["slot"] or "", _clock(m["served_at"]), m["expected_g"] or "", m["dropped_g"],
             _clock(m["started_at"]), "" if m["minutes_to_eat"] is None else m["minutes_to_eat"],
             m["eaten_g"], m["removed_g"], STATUS_PT[m["status"]], meal_remark(m),
         ]

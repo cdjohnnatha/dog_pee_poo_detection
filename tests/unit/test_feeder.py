@@ -139,3 +139,25 @@ def test_food_taken_a_few_minutes_after_serving_is_asked_too():
     (meal,) = feeder.build_meals(rows, SLOTS, {}, now)
     assert meal["question"] == "2026-12-12T12:33:30Z"
     assert meal["removal"]["minutes_after_serving"] == 3
+
+
+def test_dropped_is_what_the_bowl_got_not_what_the_feeder_reported():
+    # 11/12: the feeder said 40 g + a 10 g press, the bowl peaked at 32 g and 8 g, and she ate 42 g
+    rows = [
+        {"kind": "weight", "at": "2026-12-11T07:30:25Z", "grams": 26.0},
+        {"kind": "weight", "at": "2026-12-11T07:30:33Z", "grams": 32.0},
+        {"kind": "serving", "at": "2026-12-11T07:30:37Z", "grams": 40.0, "source": "routine"},
+        {"kind": "weight", "at": "2026-12-11T07:38:46Z", "grams": 0.0},
+        {"kind": "weight", "at": "2026-12-11T07:39:15Z", "grams": 8.0},
+        {"kind": "serving", "at": "2026-12-11T07:39:18Z", "grams": 10.0, "source": "ha"},
+        {"kind": "bout", "at": "2026-12-11T07:42:40Z", "grams": 42.0, "day_total": None},
+    ]
+    (meal,) = feeder.build_meals(rows, SLOTS, {}, datetime(2026, 12, 11, 9, 0, tzinfo=UTC))
+    assert meal["served_g"] == 50.0 and meal["eaten_g"] == 42.0
+    assert meal["dropped_g"] == 42.0  # measured 32 + 8 = 40, never below what she ate
+
+
+def test_dropped_falls_back_to_the_feeder_without_bowl_readings():
+    rows = [{"kind": "serving", "at": "2026-12-11T12:30:00Z", "grams": 30.0, "source": "routine"}]
+    (meal,) = feeder.build_meals(rows, SLOTS, {}, datetime(2026, 12, 11, 13, 0, tzinfo=UTC))
+    assert meal["dropped_g"] == 30.0
