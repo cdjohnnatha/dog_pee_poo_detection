@@ -114,3 +114,28 @@ def test_day_totals(events):
     meals = meals_on(events, date(2026, 12, 10))
     totals = feeder.day_totals(meals)
     assert totals["expected_g"] == 70.0 and totals["eaten_g"] == 70.0 and totals["meals"] == 2
+
+
+def test_gradual_eating_is_never_asked(events):
+    # 05/12 breakfast: 38 g gone 92 min after serving, but the bowl went down 3 g before empty
+    fresh = datetime(2026, 12, 5, 12, 0, tzinfo=UTC)
+    meal = next(m for m in meals_on(events, date(2026, 12, 5), now=fresh) if m["slot"] == "07:30")
+    assert meal["question"] is None and meal["removal"] is None and meal["status"] == "ate"
+
+
+def test_a_sensor_glitch_does_not_become_the_level(events):
+    meal = next(m for m in meals_on(events, date(2026, 12, 1)) if m["slot"] == "12:30")
+    assert meal["level_g"] <= 60  # the 301 g reading is ignored
+
+
+def test_food_taken_a_few_minutes_after_serving_is_asked_too():
+    rows = [
+        {"kind": "serving", "at": "2026-12-12T12:30:00Z", "grams": 30.0, "source": "routine"},
+        {"kind": "weight", "at": "2026-12-12T12:30:20Z", "grams": 30.0},
+        {"kind": "weight", "at": "2026-12-12T12:33:10Z", "grams": 0.0},
+        {"kind": "bout", "at": "2026-12-12T12:33:30Z", "grams": 29.0, "day_total": None},
+    ]
+    now = datetime(2026, 12, 12, 13, 0, tzinfo=UTC)
+    (meal,) = feeder.build_meals(rows, SLOTS, {}, now)
+    assert meal["question"] == "2026-12-12T12:33:30Z"
+    assert meal["removal"]["minutes_after_serving"] == 3

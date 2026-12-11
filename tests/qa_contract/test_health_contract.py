@@ -201,6 +201,8 @@ async def test_bout_label_script_answers_the_pending_question(rig):
         "ellie/cmd/feeder_event",
         {"kind": "serving", "at": "2026-12-10T12:31:08Z", "grams": 30, "feeding_type": 2},
     )
+    for at, grams in (("2026-12-10T12:31:20Z", 29), ("2026-12-10T14:21:10Z", 0)):
+        await send(rig, "ellie/cmd/feeder_event", {"kind": "weight", "at": at, "grams": grams})
     await send(
         rig,
         "ellie/cmd/feeder_event",
