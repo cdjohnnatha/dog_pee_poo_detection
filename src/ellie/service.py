@@ -208,6 +208,7 @@ class Service(PadsMixin):
             "label": self._cmd_label,
             "manual_pee": self._cmd_manual_pee,
             "reject_last": self._cmd_reject_last,
+            "reject_last_poop": self._cmd_reject_last_poop,
             "reanalyse": self._cmd_reanalyse,
             "pad_label": self._cmd_pad_label,
             "pad_changed": self._cmd_pad_changed,
@@ -942,6 +943,28 @@ class Service(PadsMixin):
             log.warning("reject_last: no counted pee today")
             return
         await self._apply_label(last, "no_pee", "reject_last", self._by(data))
+
+    async def _cmd_reject_last_poop(self, data: dict) -> None:
+        """`ellie/cmd/reject_last_poop`: undo the most recent poop counted today.
+
+        Same path as answering "no poop" on that visit (the poop leaves the counts and the
+        health summaries; the visit and its label history stay).
+        """
+        now = self._clock()
+        today = local_date(iso(now))
+        recent = self.store.visits_started_between(
+            iso(now - timedelta(days=2)), iso(now + timedelta(minutes=1))
+        )
+        poops = [
+            v
+            for v in recent
+            if v.get("final_poop") == "poop" and local_date(v["started_at"]) == today
+        ]
+        if not poops:
+            log.warning("reject_last_poop: no counted poop today")
+            return
+        last = max(poops, key=lambda v: v["started_at"])
+        await self._apply_poop_label(last, "no_poop", "reject_last", self._by(data))
 
     async def _cmd_reanalyse(self, data: dict) -> None:
         """`ellie/cmd/reanalyse`: run the deciding analyser again on the stored images."""

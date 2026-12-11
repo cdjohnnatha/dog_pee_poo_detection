@@ -161,6 +161,18 @@ async def test_reject_last_undoes_todays_latest_pee_only(rig):
     assert [v["final_outcome"] for v in visits(rig)].count("pee") == 1
 
 
+async def test_reject_last_poop_undoes_todays_latest_poop_only(rig):
+    await command(rig, "manual_poop", at="2026-10-28T21:00:00")  # yesterday: must stay
+    await command(rig, "manual_poop", at="2026-10-29T08:00:00")
+    await command(rig, "manual_poop", at="2026-10-29T09:30:00")
+    await command(rig, "reject_last_poop", by="owner")
+    poops = sorted(v["started_at"] for v in visits(rig) if v["final_poop"] == "poop")
+    assert len(poops) == 2 and "2026-10-29T09:30:00Z" not in poops
+    await command(rig, "reject_last_poop")
+    await command(rig, "reject_last_poop")  # nothing left today: ignored
+    assert [v["final_poop"] for v in visits(rig)].count("poop") == 1
+
+
 async def test_reanalysing_a_failed_visit_decides_it(rig):
     rig.analyser.script(AnalyserError("gemini request failed: HTTP 402"))
     await one_visit(rig)

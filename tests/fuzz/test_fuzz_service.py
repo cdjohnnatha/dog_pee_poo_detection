@@ -103,6 +103,7 @@ async def random_command(rig, rnd, clock):
             "manual_pee",
             "manual_poop",
             "reject_last",
+            "reject_last_poop",
             "reanalyse",
             "poop_clear",
             "pad_label",
@@ -142,6 +143,7 @@ async def random_command(rig, rnd, clock):
             "where": rnd.choice(["on_pad", "beside_tray", "x", None, [], 3]),
         },
         "reject_last": {},
+        "reject_last_poop": {},
         "reanalyse": {"visit_id": pick(visit_ids)},
         "pad_label": {
             "presence_id": pick(presence_ids),
