@@ -345,6 +345,10 @@ class Service(PadsMixin):
         if (local.hour, local.minute) >= (3, 30) and self._last_export != local.date():
             self._last_export = local.date()  # the readable CSV history, once a day (FR-023)
             await self._export_health(now)
+        if local.minute == 0:
+            # the retained state can be missed (HA restarted after the app started 2026-12-11):
+            # send the health sensors again once an hour, even when nothing changed
+            self._health_sent.clear()
         if feeder.close_days(self.store, self._slots, now):  # daily food record, 23:30 local
             await self.publish_health()
         await self.publish_state()
@@ -675,15 +679,20 @@ class Service(PadsMixin):
         if not path.is_relative_to(folder) or not path.is_file():
             log.warning("feeder_import: %r is not a file under %s", data.get("file"), folder)
             return
-        added = 0
+        added, days = 0, set()
         for line in path.read_text(encoding="utf-8").splitlines():
             try:
                 row = self._bouts.row(json.loads(line))
             except ValueError:
                 continue
-            added += bool(row and self.store.insert_feeder_event(row))
+            if row and self.store.insert_feeder_event(row):
+                added += 1
+                days.add(feeder.local_day(row["at"]))
         log.info("feeder_import: %d new events from %s", added, path.name)
-        feeder.close_days(self.store, self._slots, self._clock())
+        now = self._clock()
+        for day in sorted(days):  # a day closed before the import is recomputed with the new data
+            feeder.close_days(self.store, self._slots, now, only=day)
+        feeder.close_days(self.store, self._slots, now)
         await self.publish_health()
 
     async def _cmd_bout_label(self, data: dict) -> None:

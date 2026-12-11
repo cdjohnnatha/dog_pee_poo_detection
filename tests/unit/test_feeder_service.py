@@ -123,3 +123,28 @@ async def test_import_only_reads_under_the_import_folder(rig, tmp_path):
     await send(rig, "feeder_import", {"file": str(inside / "f.jsonl")})
     await send(rig, "feeder_import", {"file": str(inside / "f.jsonl")})  # twice: no duplicates
     assert len(rig.store.feeder_events("2026-12-10T00:00:00Z", "2026-12-11T00:00:00Z")) == 2
+
+
+async def test_health_sensors_are_sent_again_every_hour(rig):
+    await rig.service.publish_health()
+    count = len([1 for t, _, _ in rig.published if t == "ellie/health/pending"])
+    await rig.service.publish_health()
+    assert len([1 for t, _, _ in rig.published if t == "ellie/health/pending"]) == count  # deduped
+    rig.clock.set(datetime(2026, 12, 10, 13, 0, tzinfo=UTC))
+    await rig.service.minute_tasks()
+    assert len([1 for t, _, _ in rig.published if t == "ellie/health/pending"]) == count + 1
+
+
+async def test_import_refreshes_a_day_closed_before_it(rig):
+    await send(rig, "feeder_schedule", {"raw": SCHEDULE})
+    await serve(rig, "2026-12-10T07:30:40Z", 40)
+    rig.clock.set(datetime(2026, 12, 10, 23, 31, tzinfo=UTC))
+    await rig.service.minute_tasks()
+    assert rig.store.meal_days("2026-12-10")["2026-12-10"]["eaten_g"] == 0.0
+    folder = rig.evidence.root / "import"
+    folder.mkdir(parents=True)
+    (folder / "f.jsonl").write_text(
+        '{"kind":"bout","at":"2026-12-10T08:06:05Z","grams":41,"status":0}\n'
+    )
+    await send(rig, "feeder_import", {"file": str(folder / "f.jsonl")})
+    assert rig.store.meal_days("2026-12-10")["2026-12-10"]["eaten_g"] == 41.0
