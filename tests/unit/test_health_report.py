@@ -66,7 +66,7 @@ async def test_summary_has_the_period_totals_and_no_pee(rig):
 async def test_period_is_clamped(rig):
     await send(rig, "health_period", {"start": "2020-01-01", "end": "2030-01-01"})
     attrs = last(rig, "ellie/health/summary")["attrs"]
-    assert (attrs["start"], attrs["end"]) == ("2026-12-10", "2026-12-10")
+    assert (attrs["start"], attrs["end"]) == ("2026-11-25", "2026-12-10")
 
 
 async def test_pdf_is_built_and_published(rig):

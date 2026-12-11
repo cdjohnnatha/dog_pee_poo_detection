@@ -16,7 +16,7 @@ from typing import Any
 
 from ellie import feeder, health
 from ellie.counting import LOCAL_TZ, day_bounds_utc
-from ellie.health import HEALTH_START_DAY
+from ellie.health import FEEDER_START_DAY
 
 MAX_DAYS = 366  # one period is at most a year (the PDF and the payload stay small)
 PAYLOAD_DAYS = 31  # the sensor carries the newest days only; the PDF has them all
@@ -43,7 +43,7 @@ WHERE_PT = health.WHERE_TEXT
 def clamp_period(start: date | None, end: date | None, today: date) -> tuple[date, date]:
     """A usable period: never before the record starts, never after today, never over a year."""
     end = min(end or today, today)
-    start = max(start or HEALTH_START_DAY, HEALTH_START_DAY)
+    start = max(start or FEEDER_START_DAY, FEEDER_START_DAY)
     start = min(start, end)
     return max(start, end - timedelta(days=MAX_DAYS - 1)), end
 
@@ -54,7 +54,10 @@ def summary(store: Any, start: date, end: date, slots: list, now: datetime) -> d
     day = start
     while day <= end:
         lo, hi = day_bounds_utc(day)
-        poops = store.health_poops(lo, hi)
+        # poops before the record started (2026-12-10) were never asked about: not part of any summary
+        poops = [
+            p for p in store.health_poops(lo, hi) if p["started_at"] >= health.HEALTH_START_ISO
+        ]
         answers = store.poop_health_for([v["id"] for v in poops])
         meals = feeder.day_meals(store, day, slots, now)
         days.append(
@@ -353,7 +356,7 @@ def export_csv(store: Any, slots: list, now: datetime, folder: Path) -> None:
     """Rewrite the four readable files with the whole history (no row is ever dropped)."""
     folder.mkdir(parents=True, exist_ok=True)
     today = now.astimezone(LOCAL_TZ).date()
-    data = summary(store, HEALTH_START_DAY, max(today, HEALTH_START_DAY), slots, now)
+    data = summary(store, FEEDER_START_DAY, max(today, FEEDER_START_DAY), slots, now)
     poops = [
         [
             local_text(p["at"]), WHERE_PT.get(p["where"], ""), YES_NO_PT[p["blood"]],
