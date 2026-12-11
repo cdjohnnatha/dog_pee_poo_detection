@@ -94,3 +94,40 @@ async def test_csv_export_is_readable_and_complete(rig):
     )
     meals = (folder / "meals.csv").read_text(encoding="utf-8-sig")
     assert "2026-12-10;07:30;07:30;40.0;41.0" in meals
+
+
+def _meal(served_at, minutes, source="routine"):
+    return {"served_at": served_at, "minutes_to_eat": minutes, "source": source}
+
+
+def test_wait_by_part_of_the_day_and_per_day():
+    from ellie.health_report import _day_avg, period_of, wait_stats
+
+    meals = [
+        _meal("2026-12-10T07:30:40Z", 32),  # morning (Lisbon = UTC in December)
+        _meal("2026-12-11T07:30:37Z", 6),
+        _meal("2026-12-10T12:31:08Z", 1),  # afternoon
+        _meal("2026-12-10T20:11:37Z", 105),  # evening
+        _meal("2026-12-10T20:30:00Z", 2, source="ha"),  # a press: not counted
+        _meal("2026-12-10T20:11:37Z", None),  # did not go to eat: not counted
+    ]
+    stats = wait_stats(meals)
+    assert stats["morning"] == {"avg": 19, "median": 19, "n": 2}
+    assert stats["afternoon"]["avg"] == 1 and stats["evening"] == {
+        "avg": 105,
+        "median": 105,
+        "n": 1,
+    }
+    assert _day_avg(meals[:1]) == 32 and _day_avg([]) is None
+    assert (
+        period_of("2026-12-10T10:59:00Z") == "morning"
+        and period_of("2026-12-10T17:00:00Z") == "evening"
+    )
+
+
+async def test_summary_carries_the_averages(rig):
+    await fill(rig)
+    await send(rig, "health_period", {"start": "2026-12-10", "end": "2026-12-10"})
+    attrs = last(rig, "ellie/health/summary")["attrs"]
+    assert attrs["totals"]["wait_by_period"]["morning"]["avg"] == 35
+    assert attrs["days"][0]["avg_minutes_to_eat"] == 35
