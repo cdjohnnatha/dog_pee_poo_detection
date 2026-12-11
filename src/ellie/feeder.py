@@ -138,9 +138,11 @@ def _grouped(servings: list[dict]) -> list[dict]:
     for serving in servings:
         at = parse(serving["at"])
         if out and last is not None and at - last < MERGE_GAP:
-            out[-1] = {**out[-1], "grams": (out[-1]["grams"] or 0) + (serving["grams"] or 0)}
+            merged = {**out[-1], "grams": (out[-1]["grams"] or 0) + (serving["grams"] or 0)}
+            merged["parts"] = [*out[-1]["parts"], serving["at"]]
+            out[-1] = merged
         else:
-            out.append(dict(serving))
+            out.append({**serving, "parts": [serving["at"]]})
         last = at
     return out
 
@@ -159,6 +161,9 @@ def _meal(serving, at, end, slots, bouts, weights, labels, now) -> dict:
         None,
     )  # fmt: skip
     meal_bouts = [b for b in bouts if at <= parse(b["at"]) < end]
+    # what the bowl really received: the feeder reports what it meant to drop (a press may add 10 g that
+    # never arrives), so the peak of the bowl weight after each serving is the better number
+    measured = _measured(serving["parts"], weights, end)
     if started is None and meal_bouts:
         started = parse(meal_bouts[0]["at"])  # no bowl data: the first bout is the best we have
     eaten = removed = 0.0
@@ -167,7 +172,8 @@ def _meal(serving, at, end, slots, bouts, weights, labels, now) -> dict:
         grams, bout_at = float(bout["grams"] or 0), parse(bout["at"])
         label = labels.get(bout["at"])
         info = _removal(bout, at, weights, by="unconfirmed")
-        looks_removed = served_g > 0 and grams >= REMOVAL_FRACTION * served_g and info["abrupt"]
+        base_g = measured if measured is not None else served_g
+        looks_removed = base_g > 0 and grams >= REMOVAL_FRACTION * base_g and info["abrupt"]
         if label and label["answer"] == "removed":
             removed += grams
             removal = {**info, "by": "owner"}
@@ -195,6 +201,7 @@ def _meal(serving, at, end, slots, bouts, weights, labels, now) -> dict:
         "source": source,
         "expected_g": expected,
         "served_g": served_g,
+        "dropped_g": round(max(measured if measured is not None else served_g, eaten + removed), 1),
         "level_g": level,
         "started_at": _iso(started) if started else None,
         "minutes_to_eat": round((started - at).total_seconds() / 60) if started else None,
@@ -204,6 +211,21 @@ def _meal(serving, at, end, slots, bouts, weights, labels, now) -> dict:
         "removal": removal,
         "question": question,
     }
+
+
+def _measured(parts: list[str], weights: list[dict], end: datetime) -> float | None:
+    """Sum of the bowl peaks after each serving of the meal; None without any bowl reading."""
+    total, seen = 0.0, False
+    for part in parts:
+        at = parse(part)
+        near = [
+            w["grams"]
+            for w in weights
+            if at - PEAK_BEFORE <= parse(w["at"]) <= min(at + PEAK_AFTER, end)
+        ]
+        if near:
+            total, seen = total + max(near), True
+    return total if seen else None
 
 
 def _removal(bout: dict, served_at: datetime, weights: list[dict], by: str) -> dict:
@@ -237,7 +259,7 @@ def not_dropped(day: date, slots, meals: list[dict], now: datetime) -> list[dict
             continue
         out.append({
             "served_at": None, "slot": _hhmm(minute), "source": "routine", "expected_g": grams,
-            "served_g": 0.0, "level_g": None, "started_at": None, "minutes_to_eat": None,
+            "served_g": 0.0, "dropped_g": 0.0, "level_g": None, "started_at": None, "minutes_to_eat": None,
             "eaten_g": 0.0, "removed_g": 0.0, "status": "not_served", "removal": None,
             "question": None,
         })  # fmt: skip
@@ -270,7 +292,7 @@ def day_totals(meals: list[dict]) -> dict:
     """The day in numbers: expected, served, eaten, taken by the owner and meal counts."""
     return {
         "expected_g": sum(m["expected_g"] or 0 for m in meals if m["source"] == "routine"),
-        "served_g": round(sum(m["served_g"] for m in meals), 1),
+        "served_g": round(sum(m["dropped_g"] for m in meals), 1),  # what really fell
         "eaten_g": round(sum(m["eaten_g"] for m in meals), 1),
         "removed_g": round(sum(m["removed_g"] for m in meals), 1),
         "meals": sum(1 for m in meals if m["status"] != "not_served"),

@@ -93,4 +93,4 @@ async def test_csv_export_is_readable_and_complete(rig):
         and "Sim;sem resposta;sem resposta;mole" in poops[1]
     )
     meals = (folder / "meals.csv").read_text(encoding="utf-8-sig")
-    assert "2026-12-10;07:30;07:30;40.0;40.0" in meals
+    assert "2026-12-10;07:30;07:30;40.0;41.0" in meals
