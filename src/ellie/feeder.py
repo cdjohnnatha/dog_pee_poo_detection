@@ -12,7 +12,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ellie.counting import LOCAL_TZ, day_bounds_utc
-from ellie.health import HEALTH_START_DAY
+from ellie.health import FEEDER_START_DAY
 
 SOURCES = {2: "routine", 1: "ha", 0: "app"}
 SLOT_TOLERANCE = timedelta(minutes=10)  # a serving this close to a slot is that slot
@@ -325,7 +325,7 @@ def recent_days(store: Any, today: date, slots: list, now: datetime, count: int 
     closed = store.meal_days(days[-1].isoformat(), today.isoformat())
     out = []
     for day in days:
-        if day < HEALTH_START_DAY:
+        if day < FEEDER_START_DAY:
             break
         meals = day_meals(store, day, slots, now)
         record = closed.get(day.isoformat())
@@ -353,11 +353,11 @@ def close_days(store: Any, slots: list, now: datetime, only: date | None = None)
     last = (
         local.date() if (local.hour, local.minute) >= CLOSE_AT else local.date() - timedelta(days=1)
     )
-    closed = store.meal_days(HEALTH_START_DAY.isoformat())
+    closed = store.meal_days(FEEDER_START_DAY.isoformat())
     if only is not None:
         days = [only] if only.isoformat() in closed else []
     else:
-        days, day = [], HEALTH_START_DAY
+        days, day = [], FEEDER_START_DAY
         while day <= last:
             if day.isoformat() not in closed:
                 days.append(day)

@@ -13,6 +13,9 @@ from ellie.visits import iso
 # The record starts on 2026-12-10, local midnight (spec 019 FR-001, FR-002)
 HEALTH_START_DAY = date(2026, 12, 10)
 HEALTH_START_ISO = iso(datetime(2026, 12, 10, tzinfo=LOCAL_TZ))
+# the feeder history is kept from the day the owner's data starts to be reliable (owner, 2026-12-11:
+# import 25/11-09/12): meals, averages and charts may reach back to it, poop answers may not
+FEEDER_START_DAY = date(2026, 11, 25)
 
 YES_NO = ("yes", "no", "not_seen")
 CONSISTENCY = ("hard", "normal", "soft", "diarrhoea", "not_seen")

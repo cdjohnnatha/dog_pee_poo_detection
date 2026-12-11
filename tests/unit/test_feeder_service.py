@@ -148,3 +148,32 @@ async def test_import_refreshes_a_day_closed_before_it(rig):
     )
     await send(rig, "feeder_import", {"file": str(folder / "f.jsonl")})
     assert rig.store.meal_days("2026-12-10")["2026-12-10"]["eaten_g"] == 41.0
+
+
+async def test_import_can_take_old_abrupt_drops_as_removed_by_the_owner(rig):
+    await send(rig, "feeder_schedule", {"raw": SCHEDULE})
+    folder = rig.evidence.root / "import"
+    folder.mkdir(parents=True)
+    rows = [
+        {"kind": "serving", "at": "2026-12-08T20:11:37Z", "grams": 40, "feeding_type": 2},
+        {"kind": "weight", "at": "2026-12-08T20:11:50Z", "grams": 36},
+        {"kind": "weight", "at": "2026-12-08T21:38:00Z", "grams": 33},
+        {"kind": "weight", "at": "2026-12-08T21:40:00Z", "grams": 0},
+        {"kind": "bout", "at": "2026-12-08T21:40:20Z", "grams": 36, "status": 0},
+        {"kind": "serving", "at": "2026-12-09T20:11:29Z", "grams": 40, "feeding_type": 2},
+        {"kind": "weight", "at": "2026-12-09T20:11:40Z", "grams": 38},
+        {"kind": "weight", "at": "2026-12-09T20:12:10Z", "grams": 20},
+        {"kind": "weight", "at": "2026-12-09T20:13:00Z", "grams": 0},
+        {"kind": "bout", "at": "2026-12-09T20:13:20Z", "grams": 38, "status": 0},
+    ]
+    (folder / "h.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    rig.clock.set(datetime(2026, 12, 11, 12, 0, tzinfo=UTC))
+    await send(
+        rig,
+        "feeder_import",
+        {"file": str(folder / "h.jsonl"), "assume_removed_before": "2026-12-10"},
+    )
+    labels = rig.store.bout_labels()
+    assert list(labels) == ["2026-12-08T21:40:20Z"]  # the one-step drop; the gradual one is eating
+    assert labels["2026-12-08T21:40:20Z"]["answer"] == "removed"
+    assert rig.store.meal_days("2026-11-25")["2026-12-08"]["removed_g"] == 36.0

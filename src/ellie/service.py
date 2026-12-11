@@ -690,10 +690,30 @@ class Service(PadsMixin):
                 days.add(feeder.local_day(row["at"]))
         log.info("feeder_import: %d new events from %s", added, path.name)
         now = self._clock()
+        cutoff = self._day(data.get("assume_removed_before"))
+        if cutoff is not None:
+            assumed = self._assume_removed(sorted(d for d in days if d < cutoff), now)
+            log.info(
+                "feeder_import: %d abrupt drops before %s taken as removed by the owner",
+                assumed,
+                cutoff,
+            )
         for day in sorted(days):  # a day closed before the import is recomputed with the new data
             feeder.close_days(self.store, self._slots, now, only=day)
         feeder.close_days(self.store, self._slots, now)
         await self.publish_health()
+
+    def _assume_removed(self, days: list[date], now: datetime) -> int:
+        """History from before the question existed: food that left the bowl in one step counts as
+        taken by the owner (owner, 2026-12-11), so those days do not claim she ate it."""
+        count = 0
+        for day in days:
+            for meal in feeder.day_meals(self.store, day, self._slots, now):
+                removal = meal["removal"]
+                if removal and removal["by"] == "unconfirmed":
+                    self.store.upsert_bout_label(removal["bout_at"], "removed", iso(now))
+                    count += 1
+        return count
 
     async def _cmd_bout_label(self, data: dict) -> None:
         """`ellie/cmd/bout_label {"bout_at", "answer": ate|removed}`: the owner's answer."""
