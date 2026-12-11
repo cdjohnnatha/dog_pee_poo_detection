@@ -22,7 +22,8 @@ PEAK_AFTER = timedelta(minutes=3)
 EAT_DROP_G = 2.0  # the bowl is this much below the peak: she started eating
 WAIT_FOR_EATING = timedelta(hours=3)  # no eating this long after serving: "não comeu"
 REMOVAL_FRACTION = 0.9  # a bout this much of the serving ...
-REMOVAL_MIN_AFTER = timedelta(minutes=60)  # ... this late is "did she eat it or did I take it?"
+REMOVAL_STEP = 0.8  # ... that left the bowl in one step (the reading before "empty" was this full)
+MAX_WEIGHT_G = 200.0  # a bowl reading above this is a sensor glitch (301 g seen on 2026-12-01)
 REMOVAL_ANSWER_WINDOW = timedelta(hours=24)  # after this an open question counts as eaten
 EMPTY_G = 2.0
 REMOVAL_LOOKBACK = timedelta(minutes=4)
@@ -114,7 +115,11 @@ def build_meals(
     servings of interest and the hours after them."""
     servings = _grouped([e for e in events if e["kind"] == "serving"])
     bouts = [e for e in events if e["kind"] == "bout"]
-    weights = [e for e in events if e["kind"] == "weight" and e["grams"] is not None]
+    weights = [
+        e
+        for e in events
+        if e["kind"] == "weight" and e["grams"] is not None and e["grams"] <= MAX_WEIGHT_G
+    ]
     meals = []
     for index, serving in enumerate(servings):
         at = parse(serving["at"])
@@ -161,23 +166,20 @@ def _meal(serving, at, end, slots, bouts, weights, labels, now) -> dict:
     for bout in meal_bouts:
         grams, bout_at = float(bout["grams"] or 0), parse(bout["at"])
         label = labels.get(bout["at"])
-        looks_removed = (
-            served_g > 0
-            and grams >= REMOVAL_FRACTION * served_g
-            and bout_at - at >= REMOVAL_MIN_AFTER
-        )
+        info = _removal(bout, at, weights, by="unconfirmed")
+        looks_removed = served_g > 0 and grams >= REMOVAL_FRACTION * served_g and info["abrupt"]
         if label and label["answer"] == "removed":
             removed += grams
-            removal = _removal(bout, at, weights, by="owner")
+            removal = {**info, "by": "owner"}
         elif label:
             eaten += grams
         elif looks_removed and now - bout_at < REMOVAL_ANSWER_WINDOW:
             eaten += grams  # provisional until the owner answers
             question = bout["at"]
-            removal = _removal(bout, at, weights, by="unconfirmed")
+            removal = info
         elif looks_removed:
             eaten += grams
-            removal = _removal(bout, at, weights, by="unconfirmed")
+            removal = info
         else:
             eaten += grams
     if not meal_bouts and started is None:
@@ -210,7 +212,12 @@ def _removal(bout: dict, served_at: datetime, weights: list[dict], by: str) -> d
     near = [w for w in weights if bout_at - REMOVAL_LOOKBACK <= parse(w["at"]) <= bout_at]
     empty = next((w for w in near if w["grams"] <= EMPTY_G), None)
     when = parse(empty["at"]) if empty else bout_at
+    before = [w for w in weights if empty and served_at <= parse(w["at"]) < parse(empty["at"])]
+    grams = float(bout["grams"] or 0)
+    # abrupt: the reading just before "empty" was (nearly) the whole bout, nothing in between
+    abrupt = bool(before) and before[-1]["grams"] >= REMOVAL_STEP * grams > 0
     return {
+        "abrupt": abrupt,
         "by": by,
         "bout_at": bout["at"],
         "at": _iso(when),
