@@ -64,6 +64,8 @@ def summary(store: Any, start: date, end: date, slots: list, now: datetime) -> d
                 "observations": [health.observation_item(r) for r in store.observations(lo, hi)],
                 "meals": meals,
                 "meals_totals": feeder.day_totals(meals),
+                "wait": wait_stats(meals),
+                "avg_minutes_to_eat": _day_avg(meals),
             }
         )
         day += timedelta(days=1)
@@ -73,6 +75,47 @@ def summary(store: Any, start: date, end: date, slots: list, now: datetime) -> d
         "totals": _totals(days),
         "days": days,
     }
+
+
+PERIODS = (("morning", 0, 11), ("afternoon", 11, 17), ("evening", 17, 24))  # local hour of the drop
+
+
+def period_of(served_at: str) -> str:
+    """morning / afternoon / evening from the local hour the food dropped."""
+    hour = feeder.parse(served_at).astimezone(LOCAL_TZ).hour
+    return next(name for name, lo, hi in PERIODS if lo <= hour < hi)
+
+
+def wait_stats(meals: list[dict]) -> dict:
+    """How long she takes to go to eat, per part of the day: mean, median and meals counted.
+
+    Only routine meals she went to eat count (a 10 g press or a meal she skipped would bend the
+    average); the owner-removed ones count too, since the time to start eating is still real.
+    """
+    out = {}
+    for name, _lo, _hi in PERIODS:
+        minutes = [
+            m["minutes_to_eat"]
+            for m in meals
+            if m["source"] == "routine"
+            and m["minutes_to_eat"] is not None
+            and period_of(m["served_at"]) == name
+        ]
+        out[name] = {
+            "avg": round(statistics.mean(minutes)) if minutes else None,
+            "median": round(statistics.median(minutes)) if minutes else None,
+            "n": len(minutes),
+        }
+    return out
+
+
+def _day_avg(meals: list[dict]) -> int | None:
+    minutes = [
+        m["minutes_to_eat"]
+        for m in meals
+        if m["source"] == "routine" and m["minutes_to_eat"] is not None
+    ]
+    return round(statistics.mean(minutes)) if minutes else None
 
 
 def _totals(days: list[dict]) -> dict:
@@ -105,6 +148,8 @@ def _totals(days: list[dict]) -> dict:
         "eaten_g": round(sum(d["meals_totals"]["eaten_g"] for d in days), 1),
         "removed_g": round(sum(d["meals_totals"]["removed_g"] for d in days), 1),
         "median_minutes_to_eat": round(statistics.median(minutes)) if minutes else None,
+        "avg_minutes_to_eat": round(statistics.mean(minutes)) if minutes else None,
+        "wait_by_period": wait_stats(meals),
     }
 
 
@@ -214,6 +259,15 @@ def build_pdf(
             "-"
             if totals["median_minutes_to_eat"] is None
             else f"{totals['median_minutes_to_eat']} min"
+        ),
+        "Espera média até ir comer: "
+        + " | ".join(
+            f"{label} {'-' if w['avg'] is None else str(w['avg']) + ' min'} ({w['n']})"
+            for label, w in (
+                ("manhã", totals["wait_by_period"]["morning"]),
+                ("tarde", totals["wait_by_period"]["afternoon"]),
+                ("noite", totals["wait_by_period"]["evening"]),
+            )
         ),
     ]
     for row in rows:
